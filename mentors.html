@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vincenzo Giaquinto — Mentors — Bouncing Ball Academy</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta name="theme-color" content="#080808">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700;1,900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --cyan:    #4de8e8;
+  --pink:    #e054b8;
+  --bg:      #080808;
+  --surface: #101010;
+  --border:  rgba(255,255,255,0.07);
+  --text:    #f0eeeb;
+  --muted:   #888;
+  --dim:     #444;
+  --ff-display: 'Playfair Display', Georgia, serif;
+  --ff-body:    'Outfit', sans-serif;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--ff-body);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+
+.tag {
+  display: inline-block;
+  font-family: var(--ff-body);
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--cyan);
+  border: 1px solid rgba(77,232,232,0.3);
+  background: rgba(77,232,232,0.06);
+  padding: 4px 10px; border-radius: 2px;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--ff-body); font-size: 14px; font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 12px 24px; border-radius: 3px;
+  cursor: pointer; transition: all 0.2s ease; border: none;
+}
+.btn-primary { background: var(--cyan); color: #060606; }
+.btn-primary:hover { background: #6ef0f0; transform: translateY(-1px); }
+.btn-ghost {
+  background: transparent; color: var(--text);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.04); }
+
+/* ── NAV ── */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 0 40px; height: 84px;
+  display: flex; align-items: center;
+  background: rgba(8,8,8,0.96);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+.nav-logo { flex: 0 0 auto; }
+.nav-logo img { height: 72px; width: auto; }
+.nav-links {
+  flex: 1; display: flex; justify-content: center; gap: 36px; list-style: none;
+}
+.nav-links a {
+  font-size: 13px; font-weight: 400; letter-spacing: 0.05em;
+  color: rgba(240,238,235,0.65); transition: color 0.2s;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--text); }
+.nav-cta { flex: 0 0 auto; }
+
+/* Mobile hamburger */
+.nav-toggle {
+  display: none;
+  background: transparent; border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 3px; cursor: pointer;
+  width: 40px; height: 40px;
+  align-items: center; justify-content: center;
+  color: var(--text);
+}
+.nav-toggle svg { display: block; }
+.nav-toggle .icon-close { display: none; }
+.nav-toggle.open .icon-open { display: none; }
+.nav-toggle.open .icon-close { display: block; }
+
+/* Mobile menu drawer */
+#mobile-menu {
+  position: fixed; top: 84px; left: 0; right: 0; bottom: 0;
+  z-index: 99;
+  background: rgba(8,8,8,0.98);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  padding: 32px 40px 40px;
+  display: flex; flex-direction: column; gap: 4px;
+  transform: translateY(-12px); opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+#mobile-menu.open {
+  opacity: 1; transform: translateY(0); pointer-events: all;
+}
+#mobile-menu a {
+  font-size: 18px; font-weight: 400; letter-spacing: 0.02em;
+  color: rgba(240,238,235,0.85);
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+#mobile-menu a:last-of-type { border-bottom: none; }
+#mobile-menu a::after {
+  content: '→';
+  color: var(--dim);
+  font-family: var(--ff-body);
+}
+#mobile-menu .mobile-cta {
+  margin-top: 24px;
+  background: var(--cyan); color: #060606;
+  border-radius: 3px; padding: 16px 24px;
+  justify-content: center;
+  border-bottom: none;
+  font-weight: 500; font-size: 15px;
+  letter-spacing: 0.04em;
+}
+#mobile-menu .mobile-cta::after { content: none; }
+
+/* ── HERO / PROFILE ── */
+#mentor-hero {
+  padding: 140px 0 80px;
+  border-bottom: 1px solid var(--border);
+}
+.mentor-hero-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 80px;
+  align-items: start;
+}
+.mentor-photo-wrap {
+  position: sticky; top: 110px;
+}
+.mentor-photo {
+  width: 100%;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 3px;
+  filter: grayscale(20%) contrast(1.05);
+  border: 1px solid var(--border);
+}
+.mentor-photo-caption {
+  margin-top: 16px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.mentor-studios {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px;
+}
+.studio-tag {
+  font-size: 10px; font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--dim);
+  border: 1px solid var(--border);
+  padding: 3px 8px; border-radius: 2px;
+}
+
+/* Intro column */
+.mentor-intro { padding-top: 8px; }
+.mentor-intro .tag { margin-bottom: 20px; }
+.mentor-name {
+  font-family: var(--ff-display);
+  font-size: clamp(42px, 5vw, 68px);
+  font-weight: 900; line-height: 1.0;
+  letter-spacing: -0.02em;
+  color: var(--text); margin-bottom: 8px;
+}
+.mentor-title {
+  font-size: 14px; font-weight: 400; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--cyan);
+  margin-bottom: 40px;
+}
+.mentor-lead {
+  font-family: var(--ff-display);
+  font-style: italic; font-size: clamp(18px, 2vw, 24px);
+  font-weight: 400; line-height: 1.6;
+  color: rgba(240,238,235,0.75);
+  max-width: 560px;
+  border-left: 2px solid var(--cyan);
+  padding-left: 24px;
+}
+
+/* ── BIO SECTIONS ── */
+#mentor-bio {
+  padding: 80px 0;
+}
+.bio-section {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 60px;
+  padding: 60px 0;
+  border-bottom: 1px solid var(--border);
+}
+.bio-section:first-child { padding-top: 0; }
+.bio-section:last-child { border-bottom: none; }
+.bio-label {
+  position: sticky; top: 110px;
+  align-self: start;
+}
+.bio-label-text {
+  font-family: var(--ff-display);
+  font-style: italic; font-weight: 700;
+  font-size: 13px; letter-spacing: 0.04em;
+  color: var(--muted); text-transform: uppercase;
+}
+.bio-label-line {
+  width: 24px; height: 1px;
+  background: linear-gradient(to right, var(--cyan), transparent);
+  margin-top: 8px;
+}
+.bio-content {}
+.bio-content p {
+  font-size: 15px; font-weight: 300;
+  color: rgba(240,238,235,0.72);
+  line-height: 1.85; margin-bottom: 20px;
+}
+.bio-content p:last-child { margin-bottom: 0; }
+
+/* Credits inline highlight */
+.credit {
+  color: rgba(240,238,235,0.9);
+  font-weight: 400;
+}
+
+/* Production list */
+.production-list {
+  margin: 24px 0;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.production-item {
+  display: flex; align-items: baseline; gap: 16px;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--surface);
+  transition: border-color 0.2s;
+}
+.production-item:hover { border-color: rgba(77,232,232,0.2); }
+.production-item + .production-item { border-top: none; }
+.prod-title {
+  font-size: 14px; font-weight: 500; color: var(--text);
+  flex: 0 0 200px;
+}
+.prod-studio {
+  font-size: 12px; font-weight: 400; letter-spacing: 0.06em;
+  color: var(--cyan); opacity: 0.7; text-transform: uppercase;
+  flex: 0 0 120px;
+}
+.prod-note {
+  font-size: 13px; font-weight: 300; color: var(--muted);
+  flex: 1;
+}
+
+/* ── CTA STRIP ── */
+#mentor-cta {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 72px 0;
+  text-align: center;
+}
+#mentor-cta h2 {
+  font-family: var(--ff-display);
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 700; color: var(--text);
+  margin-bottom: 12px;
+}
+#mentor-cta p {
+  font-size: 15px; font-weight: 300;
+  color: var(--muted); margin-bottom: 32px;
+}
+
+/* ── FOOTER ── */
+#footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 28px 40px;
+  display: flex; align-items: center; gap: 40px;
+}
+.footer-logo img { height: 56px; width: auto; opacity: 0.8; transition: opacity 0.2s; }
+.footer-logo img:hover { opacity: 1; }
+.footer-links {
+  flex: 1; display: flex; justify-content: center; gap: 32px; list-style: none;
+}
+.footer-links a {
+  font-size: 12px; font-weight: 400; letter-spacing: 0.05em;
+  color: var(--dim); transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--muted); }
+.footer-copy { font-size: 12px; color: var(--dim); white-space: nowrap; }
+
+/* ── REVEAL ── */
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 860px) {
+  #nav { padding: 0 20px; height: 72px; }
+  .nav-logo img { height: 56px; }
+  .nav-links, .nav-cta { display: none; }
+  .nav-toggle { display: flex; }
+  #mobile-menu { top: 72px; padding: 24px 24px 32px; }
+
+  .container { padding: 0 24px; }
+
+  #mentor-hero { padding: 110px 0 56px; }
+  .mentor-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .mentor-photo-wrap { position: static; max-width: 280px; }
+  .mentor-name { font-size: 44px; }
+  .mentor-title { margin-bottom: 28px; }
+  .mentor-lead { padding-left: 18px; font-size: 17px; }
+
+  #mentor-bio { padding: 56px 0; }
+  .bio-section {
+    grid-template-columns: 1fr;
+    gap: 20px; padding: 40px 0;
+  }
+  .bio-label { position: static; }
+  .production-item {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+  }
+  .prod-title { flex: 0 0 100%; margin-bottom: 4px; }
+  .prod-studio { flex: 0 0 auto; }
+  .prod-note { flex: 1 1 100%; margin-top: 4px; }
+
+  #mentor-cta { padding: 56px 0; }
+
+  #footer {
+    flex-direction: column; gap: 20px;
+    padding: 28px 24px; text-align: center;
+  }
+  .footer-links { flex-wrap: wrap; gap: 16px 22px; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav id="nav">
+  <div class="nav-logo">
+    <a href="index.html"><img src="uploads/bouncing_ball_academy_Recraft_V3-c68a5b2c.svg" alt="Bouncing Ball Academy"></a>
+  </div>
+  <ul class="nav-links">
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#mentor-preview" class="active">Mentors</a></li>
+    <li><a href="index.html#tiers">Services</a></li>
+    <li><a href="index.html#how">How it Works</a></li>
+    <li><a href="index.html#resources">Resources</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="index.html#tiers" class="btn btn-primary">Request a Review</a>
+  </div>
+  <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+    <svg class="icon-open" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <svg class="icon-close" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+  </button>
+</nav>
+
+<!-- ── MOBILE MENU ── -->
+<div id="mobile-menu">
+  <a href="index.html#about">About</a>
+  <a href="index.html#mentor-preview">Mentors</a>
+  <a href="index.html#tiers">Services</a>
+  <a href="index.html#how">How it Works</a>
+  <a href="index.html#resources">Resources</a>
+  <a href="index.html#contact">Contact</a>
+  <a href="index.html#tiers" class="mobile-cta">Request a Review</a>
+</div>
+
+<!-- ── MENTOR HERO ── -->
+<section id="mentor-hero">
+  <div class="container">
+    <div class="mentor-hero-grid">
+
+      <!-- Photo column -->
+      <div class="mentor-photo-wrap reveal">
+        <img class="mentor-photo" src="uploads/Me.jpg" alt="Vincenzo Giaquinto">
+        <div class="mentor-photo-caption">
+          <div class="mentor-studios">
+            <span class="studio-tag">ILM</span>
+            <span class="studio-tag">Framestore</span>
+            <span class="studio-tag">1920vfx</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Intro column -->
+      <div class="mentor-intro reveal reveal-delay-2">
+        <div class="tag">Lead Mentor</div>
+        <h1 class="mentor-name">Vincenzo<br>Giaquinto</h1>
+        <div class="mentor-title">Lead Mentor, Bouncing Ball Academy</div>
+        <p class="mentor-lead">
+          Senior VFX animator with credits at Industrial Light &amp; Magic, Framestore, and 1920vfx. Twelve years of experience across creatures, vehicles, characters, and zero-gravity human animation.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── BIO ── -->
+<section id="mentor-bio">
+  <div class="container">
+
+    <!-- The Work -->
+    <div class="bio-section reveal">
+      <div class="bio-label">
+        <div class="bio-label-text">The Work</div>
+        <div class="bio-label-line"></div>
+      </div>
+      <div class="bio-content">
+        <div class="production-list">
+          <div class="production-item">
+            <span class="prod-title">The Creator</span>
+            <span class="prod-studio">ILM</span>
+            <span class="prod-note">One of the first animators on the project — vehicle, sci-fi machinery, workflow development</span>
+          </div>
+          <div class="production-item">
+            <span class="prod-title">The Sandman</span>
+            <span class="prod-studio">ILM</span>
+            <span class="prod-note">Fantasy creatures and effects sequences</span>
+          </div>
+          <div class="production-item">
+            <span class="prod-title">Lost Ollie</span>
+            <span class="prod-studio">ILM</span>
+            <span class="prod-note">Character animation</span>
+          </div>
+          <div class="production-item">
+            <span class="prod-title">The Midnight Sky</span>
+            <span class="prod-studio">Framestore</span>
+            <span class="prod-note">Zero-gravity human character animation</span>
+          </div>
+          <div class="production-item">
+            <span class="prod-title">Dolittle</span>
+            <span class="prod-studio">Framestore</span>
+            <span class="prod-note">Creature animation</span>
+          </div>
+          <div class="production-item">
+            <span class="prod-title">A Boy Called Christmas</span>
+            <span class="prod-studio">Framestore</span>
+            <span class="prod-note">Character animation</span>
+          </div>
+          <div class="production-item">
+            <span class="prod-title">The Suicide Squad</span>
+            <span class="prod-studio">Framestore</span>
+            <span class="prod-note">Character and creature animation</span>
+          </div>
+          <div class="production-item">
+            <span class="prod-title">Tom &amp; Jerry</span>
+            <span class="prod-studio">Framestore</span>
+            <span class="prod-note">Character animation</span>
+          </div>
+          <div class="production-item">
+            <span class="prod-title">Skoda Campaign</span>
+            <span class="prod-studio">1920vfx</span>
+            <span class="prod-note">Photorealistic bumblebee animation — lifelike flight mechanics across multiple shots</span>
+          </div>
+          <div class="production-item">
+            <span class="prod-title">Interactive Investor</span>
+            <span class="prod-studio">1920vfx</span>
+            <span class="prod-note">Stylised robot characters — designed and delivered in a three-week turnaround</span>
+          </div>
+        </div>
+        <p>At Industrial Light &amp; Magic, Vincenzo animated fantasy creatures, vehicles, and science fiction sequences for major productions. Joining <span class="credit">The Creator</span> in its earliest stages, he was among the first animators on the project, helping establish workflows before the team scaled to over twenty artists, and developing expertise in vehicle animation, sci-fi machinery, and ILM's signature visual effects techniques.</p>
+        <p>At Framestore, his first industry role, he built the technical and artistic foundations that would define his career. His work on <span class="credit">The Midnight Sky</span> required specialised expertise in zero-gravity human character animation, one of the most technically demanding disciplines in the field.</p>
+      </div>
+    </div>
+
+    <!-- The Path -->
+    <div class="bio-section reveal">
+      <div class="bio-label">
+        <div class="bio-label-text">The Path</div>
+        <div class="bio-label-line"></div>
+      </div>
+      <div class="bio-content">
+        <p>Vincenzo's journey into animation began in Naples, Italy, where he spent three years at Scuola Italiana di Comix. The curriculum went well beyond technical animation, covering storytelling, directing fundamentals, and visual composition alongside the twelve principles, walk cycles, quadruped locomotion, and acting. It was a formation in the broader language of visual storytelling and it shaped the way he has thought about animation ever since.</p>
+        <p>From 2016 to 2018 he trained at Squash &amp; Stretch, the online animation school founded by Filippo Dattola of ILM. The programme covered acting, facial animation, body mechanics, and camera composition, with particular depth in creature animation. Across multiple modules he worked through walk cycles, flight cycles, and increasingly complex creature shots, developing the eye for weight, physics, and non-human movement that would later become central to his professional work.</p>
+        <p>In 2019 he was accepted into Framestore's Launchpad Pro programme, one of the most competitive industry training initiatives in the UK, studying under Quentin Miles. The curriculum spanned classical animation principles, life drawing, and observational reference gathered from museums and natural history collections. Shortly after completing the programme he joined Framestore's production team and has worked in the industry professionally ever since.</p>
+      </div>
+    </div>
+
+    <!-- The Approach -->
+    <div class="bio-section reveal">
+      <div class="bio-label">
+        <div class="bio-label-text">The Approach</div>
+        <div class="bio-label-line"></div>
+      </div>
+      <div class="bio-content">
+        <p>Vincenzo's feedback philosophy is rooted in the same standards applied on professional productions. Notes are precise, technically grounded, and actionable, designed to move work forward rather than simply describe what is not working.</p>
+        <p>Having been a student himself, he understands both sides of the critique process. The gap between student work and production-ready animation is rarely about talent. It is almost always about eye, judgment, and the quality of feedback received along the way.</p>
+        <p>That is what Bouncing Ball Academy exists to provide.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section id="mentor-cta">
+  <div class="container reveal">
+    <h2>Work with Vincenzo directly</h2>
+    <p>Every review is delivered personally. No algorithms, no assistants.</p>
+    <a href="index.html#tiers" class="btn btn-primary">
+      See Review Options
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M2 7H12M8 3L12 7L8 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer id="footer">
+  <div class="footer-logo">
+    <a href="index.html"><img src="uploads/bouncing_ball_academy_Recraft_V3-c68a5b2c.svg" alt="Bouncing Ball Academy"></a>
+  </div>
+  <ul class="footer-links">
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#mentor-preview">Mentors</a></li>
+    <li><a href="index.html#tiers">Services</a></li>
+    <li><a href="index.html#how">How it Works</a></li>
+    <li><a href="index.html#resources">Resources</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
+  </ul>
+  <div class="footer-copy">© 2026 Bouncing Ball Academy</div>
+</footer>
+
+<script>
+/* Mobile menu toggle */
+const navToggle = document.getElementById('nav-toggle');
+const mobileMenu = document.getElementById('mobile-menu');
+const toggleMenu = (force) => {
+  const willOpen = force !== undefined ? force : !mobileMenu.classList.contains('open');
+  mobileMenu.classList.toggle('open', willOpen);
+  navToggle.classList.toggle('open', willOpen);
+  navToggle.setAttribute('aria-expanded', String(willOpen));
+  document.body.style.overflow = willOpen ? 'hidden' : '';
+};
+navToggle.addEventListener('click', () => toggleMenu());
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => toggleMenu(false)));
+
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }});
+}, { threshold: 0.08 });
+revealEls.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

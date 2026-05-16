@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Confirmed — Bouncing Ball Academy</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta name="theme-color" content="#080808">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700;1,900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --cyan:     #4de8e8;
+  --pink:     #e054b8;
+  --bg:       #080808;
+  --surface:  #101010;
+  --surface2: #161616;
+  --border:   rgba(255,255,255,0.07);
+  --text:     #f0eeeb;
+  --muted:    #888;
+  --dim:      #444;
+  --ff-display: 'Playfair Display', Georgia, serif;
+  --ff-body:    'Outfit', sans-serif;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--ff-body);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--ff-body); font-size: 14px; font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 12px 24px; border-radius: 3px;
+  cursor: pointer; transition: all 0.2s ease; border: none;
+}
+.btn-primary { background: var(--cyan); color: #060606; }
+.btn-primary:hover { background: #6ef0f0; transform: translateY(-1px); }
+
+/* ── NAV ── */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 0 40px; height: 84px;
+  display: flex; align-items: center;
+  background: rgba(8,8,8,0.96);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+.nav-logo { flex: 0 0 auto; }
+.nav-logo img { height: 72px; width: auto; }
+.nav-links {
+  flex: 1; display: flex; justify-content: center; gap: 36px; list-style: none;
+}
+.nav-links a {
+  font-size: 13px; font-weight: 400; letter-spacing: 0.05em;
+  color: rgba(240,238,235,0.65); transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-cta { flex: 0 0 auto; }
+
+/* Mobile hamburger */
+.nav-toggle {
+  display: none;
+  background: transparent; border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 3px; cursor: pointer;
+  width: 40px; height: 40px;
+  align-items: center; justify-content: center;
+  color: var(--text);
+}
+.nav-toggle svg { display: block; }
+.nav-toggle .icon-close { display: none; }
+.nav-toggle.open .icon-open { display: none; }
+.nav-toggle.open .icon-close { display: block; }
+
+#mobile-menu {
+  position: fixed; top: 84px; left: 0; right: 0; bottom: 0;
+  z-index: 99;
+  background: rgba(8,8,8,0.98);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  padding: 32px 40px 40px;
+  display: flex; flex-direction: column; gap: 4px;
+  transform: translateY(-12px); opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+#mobile-menu.open {
+  opacity: 1; transform: translateY(0); pointer-events: all;
+}
+#mobile-menu a {
+  font-size: 18px; font-weight: 400; letter-spacing: 0.02em;
+  color: rgba(240,238,235,0.85);
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+#mobile-menu a:last-of-type { border-bottom: none; }
+#mobile-menu a::after {
+  content: '→'; color: var(--dim); font-family: var(--ff-body);
+}
+#mobile-menu .mobile-cta {
+  margin-top: 24px;
+  background: var(--cyan); color: #060606;
+  border-radius: 3px; padding: 16px 24px;
+  justify-content: center;
+  border-bottom: none;
+  font-weight: 500; font-size: 15px;
+  letter-spacing: 0.04em;
+}
+#mobile-menu .mobile-cta::after { content: none; }
+
+@media (max-width: 860px) {
+  #nav { padding: 0 20px; height: 72px; }
+  .nav-logo img { height: 56px; }
+  .nav-links, .nav-cta { display: none; }
+  .nav-toggle { display: flex; }
+  #mobile-menu { top: 72px; padding: 24px 24px 32px; }
+  .container { padding: 0 24px; }
+  .thankyou-section { padding: 140px 0 72px; }
+  .thankyou-heading { font-size: 40px; }
+  .thankyou-sub { font-size: 18px; }
+  .thankyou-body { font-size: 15px; }
+  #footer {
+    flex-direction: column; gap: 20px;
+    padding: 28px 24px; text-align: center;
+  }
+  .footer-links { flex-wrap: wrap; gap: 16px 22px; justify-content: center; }
+}
+
+/* ── THANK YOU MAIN ── */
+.thankyou-section {
+  flex: 1;
+  display: flex; align-items: center;
+  padding: 160px 0 100px;
+}
+.thankyou-inner {
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+}
+.thankyou-icon {
+  width: 72px; height: 72px;
+  margin: 0 auto 40px;
+  border-radius: 50%;
+  background: rgba(77,232,232,0.08);
+  border: 1px solid rgba(77,232,232,0.25);
+  display: flex; align-items: center; justify-content: center;
+}
+.thankyou-icon svg { display: block; }
+.thankyou-heading {
+  font-family: var(--ff-display);
+  font-size: clamp(40px, 6vw, 64px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.thankyou-sub {
+  font-size: 20px; font-weight: 300;
+  color: var(--cyan);
+  margin-bottom: 40px;
+  letter-spacing: 0.01em;
+}
+.thankyou-divider {
+  width: 48px; height: 1px;
+  background: var(--border);
+  margin: 0 auto 40px;
+}
+.thankyou-body {
+  font-size: 16px; font-weight: 300;
+  color: rgba(240,238,235,0.65);
+  line-height: 1.85;
+  margin-bottom: 48px;
+  text-align: left;
+}
+.thankyou-body strong {
+  color: var(--text); font-weight: 500;
+}
+.thankyou-cta {
+  display: flex; justify-content: center;
+}
+
+/* ── FOOTER ── */
+#footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 28px 40px;
+  display: flex; align-items: center; gap: 40px;
+}
+.footer-logo img { height: 56px; width: auto; opacity: 0.8; transition: opacity 0.2s; }
+.footer-logo img:hover { opacity: 1; }
+.footer-links {
+  flex: 1; display: flex; justify-content: center; gap: 32px; list-style: none;
+}
+.footer-links a {
+  font-size: 12px; font-weight: 400; letter-spacing: 0.05em;
+  color: var(--dim); transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--muted); }
+.footer-copy { font-size: 12px; color: var(--dim); white-space: nowrap; }
+
+/* Fade in */
+.fade-in { animation: fadeUp 0.7s ease both; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in-delay-1 { animation-delay: 0.15s; }
+.fade-in-delay-2 { animation-delay: 0.3s; }
+.fade-in-delay-3 { animation-delay: 0.45s; }
+.fade-in-delay-4 { animation-delay: 0.6s; }
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav id="nav">
+  <div class="nav-logo">
+    <a href="index.html"><img src="uploads/bouncing_ball_academy_Recraft_V3-c68a5b2c.svg" alt="Bouncing Ball Academy"></a>
+  </div>
+  <ul class="nav-links">
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#tiers">Services</a></li>
+    <li><a href="index.html#how">How it Works</a></li>
+    <li><a href="index.html#resources">Resources</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="index.html#tiers" class="btn btn-primary">Request a Review</a>
+  </div>
+  <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+    <svg class="icon-open" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <svg class="icon-close" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+  </button>
+</nav>
+
+<div id="mobile-menu">
+  <a href="index.html#about">About</a>
+  <a href="index.html#tiers">Services</a>
+  <a href="index.html#how">How it Works</a>
+  <a href="index.html#resources">Resources</a>
+  <a href="index.html#contact">Contact</a>
+  <a href="index.html#tiers" class="mobile-cta">Request a Review</a>
+</div>
+
+<!-- ── MAIN ── -->
+<section class="thankyou-section">
+  <div class="container">
+    <div class="thankyou-inner">
+
+      <div class="thankyou-icon fade-in">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <path d="M6 16L13 23L26 9" stroke="#4de8e8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <h1 class="thankyou-heading fade-in fade-in-delay-1">Payment Confirmed.</h1>
+      <p class="thankyou-sub fade-in fade-in-delay-2">Your review slot is reserved.</p>
+
+      <div class="thankyou-divider fade-in fade-in-delay-2"></div>
+
+      <p class="thankyou-body fade-in fade-in-delay-3">
+        To complete your submission, send your animation link to
+        <strong><a href="mailto:info@bouncingballacademy.net" style="color: var(--cyan);">info@bouncingballacademy.net</a></strong>
+        with the subject line: <strong>Animation Review — [Your Name]</strong>.<br><br>
+        In your email, include a brief description of your shot and anything specific you would like feedback on.<br><br>
+        You will receive a confirmation within 48 hours. Your review will be delivered within 7 days.
+      </p>
+
+      <div class="thankyou-cta fade-in fade-in-delay-4">
+        <a href="https://bouncingballacademy.net/resources/how-to-get-feedback" class="btn btn-primary">
+          Read our submission guide
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M2 7H12M8 3L12 7L8 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer id="footer">
+  <div class="footer-logo">
+    <a href="index.html"><img src="uploads/bouncing_ball_academy_Recraft_V3-c68a5b2c.svg" alt="Bouncing Ball Academy"></a>
+  </div>
+  <ul class="footer-links">
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#tiers">Services</a></li>
+    <li><a href="index.html#how">How it Works</a></li>
+    <li><a href="index.html#resources">Resources</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
+  </ul>
+  <div class="footer-copy">© 2026 Bouncing Ball Academy</div>
+</footer>
+
+<script>
+const navToggle = document.getElementById('nav-toggle');
+const mobileMenu = document.getElementById('mobile-menu');
+
+mobileMenu.classList.remove('open');
+navToggle.classList.remove('open');
+navToggle.setAttribute('aria-expanded', 'false');
+
+const closeMenu = () => {
+  mobileMenu.classList.remove('open');
+  navToggle.classList.remove('open');
+  navToggle.setAttribute('aria-expanded', 'false');
+};
+
+navToggle.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const willOpen = !mobileMenu.classList.contains('open');
+  mobileMenu.classList.toggle('open', willOpen);
+  navToggle.classList.toggle('open', willOpen);
+  navToggle.setAttribute('aria-expanded', String(willOpen));
+});
+
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+
+document.addEventListener('click', (e) => {
+  if (mobileMenu.classList.contains('open') && !mobileMenu.contains(e.target) && !navToggle.contains(e.target)) {
+    closeMenu();
+  }
+});
+</script>
+</body>
+</html>

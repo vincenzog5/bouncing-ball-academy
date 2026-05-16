@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Get the Most Out of Your Animation Feedback — Bouncing Ball Academy</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../favicon.png">
+<meta name="theme-color" content="#080808">
+
+<template id="__bundler_thumbnail" data-bg-color="#080808">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#080808"/>
+    <!-- Article lines -->
+    <rect x="200" y="180" width="160" height="16" rx="4" fill="#4de8e8" opacity="0.5"/>
+    <rect x="200" y="230" width="680" height="36" rx="4" fill="#f0eeeb" opacity="0.2"/>
+    <rect x="200" y="280" width="520" height="36" rx="4" fill="#f0eeeb" opacity="0.2"/>
+    <rect x="200" y="360" width="480" height="10" rx="3" fill="#f0eeeb" opacity="0.08"/>
+    <rect x="200" y="382" width="560" height="10" rx="3" fill="#f0eeeb" opacity="0.08"/>
+    <rect x="200" y="404" width="440" height="10" rx="3" fill="#f0eeeb" opacity="0.08"/>
+    <!-- Cyan accent line -->
+    <rect x="200" y="460" width="3" height="80" rx="2" fill="#4de8e8" opacity="0.6"/>
+    <rect x="216" y="472" width="400" height="10" rx="3" fill="#4de8e8" opacity="0.15"/>
+    <rect x="216" y="494" width="340" height="10" rx="3" fill="#4de8e8" opacity="0.15"/>
+    <!-- Bouncing ball small -->
+    <circle cx="980" cy="300" r="40" fill="#4de8e8" opacity="0.12"/>
+    <circle cx="980" cy="300" r="20" fill="#4de8e8" opacity="0.2"/>
+  </svg>
+</template>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700;1,900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --cyan:     #4de8e8;
+  --pink:     #e054b8;
+  --bg:       #080808;
+  --surface:  #101010;
+  --surface2: #161616;
+  --border:   rgba(255,255,255,0.07);
+  --text:     #f0eeeb;
+  --muted:    #888;
+  --dim:      #444;
+  --ff-display: 'Playfair Display', Georgia, serif;
+  --ff-body:    'Outfit', sans-serif;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--ff-body);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+.article-container { max-width: 740px; margin: 0 auto; padding: 0 40px; }
+
+.tag {
+  display: inline-block;
+  font-family: var(--ff-body);
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--cyan);
+  border: 1px solid rgba(77,232,232,0.3);
+  background: rgba(77,232,232,0.06);
+  padding: 4px 10px; border-radius: 2px;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--ff-body); font-size: 14px; font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 12px 24px; border-radius: 3px;
+  cursor: pointer; transition: all 0.2s ease; border: none;
+}
+.btn-primary { background: var(--cyan); color: #060606; }
+.btn-primary:hover { background: #6ef0f0; transform: translateY(-1px); }
+.btn-ghost {
+  background: transparent; color: var(--text);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.04); }
+
+/* ── NAV ── */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 0 40px; height: 84px;
+  display: flex; align-items: center;
+  background: linear-gradient(to bottom, rgba(8,8,8,0.95) 0%, rgba(8,8,8,0) 100%);
+  transition: background 0.3s;
+}
+#nav.scrolled {
+  background: rgba(8,8,8,0.96);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+.nav-logo { flex: 0 0 auto; }
+.nav-logo img { height: 72px; width: auto; }
+.nav-links {
+  flex: 1; display: flex; justify-content: center; gap: 36px; list-style: none;
+}
+.nav-links a {
+  font-size: 13px; font-weight: 400; letter-spacing: 0.05em;
+  color: rgba(240,238,235,0.65); transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-cta { flex: 0 0 auto; }
+
+/* Mobile hamburger */
+.nav-toggle {
+  display: none;
+  background: transparent; border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 3px; cursor: pointer;
+  width: 40px; height: 40px;
+  align-items: center; justify-content: center;
+  color: var(--text);
+}
+.nav-toggle svg { display: block; }
+.nav-toggle .icon-close { display: none; }
+.nav-toggle.open .icon-open { display: none; }
+.nav-toggle.open .icon-close { display: block; }
+
+#mobile-menu {
+  position: fixed; top: 84px; left: 0; right: 0; bottom: 0;
+  z-index: 99;
+  background: rgba(8,8,8,0.98);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  padding: 32px 40px 40px;
+  display: flex; flex-direction: column; gap: 4px;
+  transform: translateY(-12px); opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+#mobile-menu.open {
+  opacity: 1; transform: translateY(0); pointer-events: all;
+}
+#mobile-menu a {
+  font-size: 18px; font-weight: 400; letter-spacing: 0.02em;
+  color: rgba(240,238,235,0.85);
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+#mobile-menu a:last-of-type { border-bottom: none; }
+#mobile-menu a::after {
+  content: '→'; color: var(--dim); font-family: var(--ff-body);
+}
+#mobile-menu .mobile-cta {
+  margin-top: 24px;
+  background: var(--cyan); color: #060606;
+  border-radius: 3px; padding: 16px 24px;
+  justify-content: center;
+  border-bottom: none;
+  font-weight: 500; font-size: 15px;
+  letter-spacing: 0.04em;
+}
+#mobile-menu .mobile-cta::after { content: none; }
+
+@media (max-width: 860px) {
+  #nav { padding: 0 20px; height: 72px; }
+  .nav-logo img { height: 56px; }
+  .nav-links, .nav-cta { display: none; }
+  .nav-toggle { display: flex; }
+  #mobile-menu { top: 72px; padding: 24px 24px 32px; }
+
+  .article-container { padding: 0 24px; }
+  .container { padding: 0 24px; }
+
+  .article-header { padding: 110px 0 48px; }
+  .article-title { font-size: 36px; }
+  .article-intro { font-size: 16px; }
+  .article-meta { gap: 10px; }
+
+  .article-body { padding: 56px 0 72px; }
+  .article-section { padding: 40px 0 0; }
+  .section-number { font-size: 80px; right: 0; }
+  .section-heading { font-size: 19px; }
+  .article-p { font-size: 15px; }
+
+  .article-cta { padding: 56px 0; }
+
+  #footer {
+    flex-direction: column; gap: 20px;
+    padding: 28px 24px; text-align: center;
+  }
+  .footer-links { flex-wrap: wrap; gap: 16px 22px; justify-content: center; }
+}
+
+/* ── ARTICLE HEADER ── */
+.article-header {
+  padding: 160px 0 72px;
+  border-bottom: 1px solid var(--border);
+}
+.article-meta {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 28px;
+}
+.article-meta .tag { }
+.article-meta-divider { width: 1px; height: 14px; background: var(--border); }
+.article-meta-text {
+  font-size: 12px; font-weight: 400; color: var(--muted);
+  letter-spacing: 0.05em;
+}
+.article-title {
+  font-family: var(--ff-display);
+  font-size: clamp(36px, 5vw, 62px);
+  font-weight: 900; line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin-bottom: 24px;
+  max-width: 820px;
+}
+.article-intro {
+  font-size: 18px; font-weight: 300;
+  color: rgba(240,238,235,0.7);
+  line-height: 1.75; max-width: 660px;
+}
+
+/* ── ARTICLE BODY ── */
+.article-body {
+  padding: 80px 0 100px;
+}
+.article-section {
+  position: relative;
+  padding: 56px 0 0;
+  margin-bottom: 12px;
+}
+.section-number {
+  font-family: var(--ff-display);
+  font-style: italic; font-weight: 900;
+  font-size: 120px; line-height: 1;
+  color: var(--text); opacity: 0.04;
+  position: absolute; top: 24px; right: -20px;
+  user-select: none; pointer-events: none;
+  letter-spacing: -0.04em;
+}
+.section-heading {
+  font-family: var(--ff-display);
+  font-size: 22px; font-weight: 700;
+  color: var(--text);
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--cyan);
+  display: inline-block;
+  position: relative;
+}
+.section-heading::after {
+  content: '';
+  position: absolute; bottom: -1px; left: 0;
+  width: 40%; height: 2px;
+  background: var(--cyan);
+}
+.article-p {
+  font-size: 16px; font-weight: 300;
+  color: rgba(240,238,235,0.75);
+  line-height: 1.85; margin-bottom: 20px;
+}
+.article-p:last-child { margin-bottom: 0; }
+
+/* Highlight blocks */
+.highlight-cyan, .highlight-magenta {
+  margin: 32px 0;
+  padding: 20px 24px;
+  border-radius: 2px;
+  font-size: 15px; font-weight: 400;
+  line-height: 1.7;
+}
+.highlight-cyan {
+  border-left: 3px solid var(--cyan);
+  background: rgba(77,232,232,0.05);
+  color: rgba(240,238,235,0.85);
+}
+.highlight-magenta {
+  border-left: 3px solid var(--pink);
+  background: rgba(224,84,184,0.05);
+  color: rgba(240,238,235,0.85);
+}
+
+/* Timeline / structured list */
+.timeline {
+  margin: 32px 0;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.timeline-item {
+  display: grid; grid-template-columns: 180px 1fr;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: 2px; overflow: hidden;
+}
+.timeline-item + .timeline-item { border-top: none; }
+.timeline-stage {
+  padding: 14px 20px;
+  background: var(--surface);
+  font-size: 13px; font-weight: 400;
+  color: rgba(240,238,235,0.6);
+  display: flex; align-items: center;
+  border-right: 1px solid var(--border);
+}
+.timeline-verdict {
+  padding: 14px 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+.verdict-badge {
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 2px;
+  white-space: nowrap;
+}
+.verdict-ideal  { background: rgba(77,232,232,0.15); color: var(--cyan); }
+.verdict-good   { background: rgba(77,232,232,0.08); color: rgba(77,232,232,0.7); }
+.verdict-ok     { background: rgba(240,238,235,0.06); color: var(--muted); }
+.verdict-late   { background: rgba(224,84,184,0.08); color: rgba(224,84,184,0.7); }
+
+/* Article image */
+.article-img {
+  margin: 32px 0;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.article-img img {
+  width: 100%; display: block;
+  transition: transform 0.4s ease;
+}
+.article-img:hover img { transform: scale(1.01); }
+.article-img-caption {
+  padding: 12px 16px;
+  font-size: 12px; font-weight: 300;
+  color: rgba(240,238,235,0.5); line-height: 1.5;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+/* Closing italic */
+.article-closing {
+  margin-top: 64px; padding-top: 40px;
+  border-top: 1px solid var(--border);
+  font-family: var(--ff-display);
+  font-style: italic; font-size: 20px;
+  font-weight: 400; line-height: 1.7;
+  color: rgba(240,238,235,0.6);
+  max-width: 620px;
+}
+
+/* ── CTA BLOCK ── */
+.article-cta {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 80px 0;
+  text-align: center;
+}
+.article-cta h2 {
+  font-family: var(--ff-display);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 700; color: var(--text);
+  margin-bottom: 12px;
+}
+.article-cta p {
+  font-size: 15px; font-weight: 300;
+  color: var(--muted); margin-bottom: 32px;
+}
+
+/* ── FOOTER ── */
+#footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 28px 40px;
+  display: flex; align-items: center; gap: 40px;
+}
+.footer-logo img { height: 56px; width: auto; opacity: 0.8; transition: opacity 0.2s; }
+.footer-logo img:hover { opacity: 1; }
+.footer-links {
+  flex: 1; display: flex; justify-content: center; gap: 32px; list-style: none;
+}
+.footer-links a {
+  font-size: 12px; font-weight: 400; letter-spacing: 0.05em;
+  color: var(--dim); transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--muted); }
+.footer-copy { font-size: 12px; color: var(--dim); white-space: nowrap; }
+
+/* ── SCROLL REVEAL ── */
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav id="nav">
+  <div class="nav-logo">
+    <a href="../index.html"><img src="../uploads/bouncing_ball_academy_Recraft_V3-c68a5b2c.svg" alt="Bouncing Ball Academy"></a>
+  </div>
+  <ul class="nav-links">
+    <li><a href="../index.html#about">About</a></li>
+    <li><a href="../index.html#tiers">Services</a></li>
+    <li><a href="../index.html#how">How it Works</a></li>
+    <li><a href="../index.html#resources">Resources</a></li>
+    <li><a href="../index.html#contact">Contact</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="../index.html#tiers" class="btn btn-primary">Request a Review</a>
+  </div>
+  <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+    <svg class="icon-open" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <svg class="icon-close" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+  </button>
+</nav>
+
+<div id="mobile-menu">
+  <a href="../index.html#about">About</a>
+  <a href="../index.html#tiers">Services</a>
+  <a href="../index.html#how">How it Works</a>
+  <a href="../index.html#resources">Resources</a>
+  <a href="../index.html#contact">Contact</a>
+  <a href="../index.html#tiers" class="mobile-cta">Request a Review</a>
+</div>
+
+<!-- ── ARTICLE HEADER ── -->
+<header class="article-header">
+  <div class="article-container">
+    <div class="article-meta reveal">
+      <span class="tag">Fundamentals</span>
+      <div class="article-meta-divider"></div>
+      <span class="article-meta-text">Vincenzo Giaquinto</span>
+      <div class="article-meta-divider"></div>
+      <span class="article-meta-text">6 min read</span>
+    </div>
+    <h1 class="article-title reveal">How to Get the Most Out of Your Animation Feedback</h1>
+    <p class="article-intro reveal">There is a version of feedback that changes nothing. You receive a list of notes, you read them, you nod. And then you open the scene and stare at the same curves you had before. Something was missing. Not in the reviewer's notes, but in what you gave them to work with. Getting great feedback is a skill. Here is how to do it right.</p>
+  </div>
+</header>
+
+<!-- ── ARTICLE BODY ── -->
+<main class="article-body">
+  <div class="article-container">
+
+    <!-- 01 -->
+    <div class="article-section reveal">
+      <div class="section-number">01</div>
+      <h2 class="section-heading">Start With Your Reference</h2>
+      <p class="article-p">Reference is the foundation of intentional animation, whether you are working on a bouncing ball, a creature walk, or a full acting shot.</p>
+      <p class="article-p">When submitting your work for feedback, include your reference in a corner of the frame where it does not obstruct the shot. Small enough not to distract, visible enough to be useful. This allows the reviewer to compare your poses and timing directly against your source material and to understand what you were going for.</p>
+      <div class="article-img reveal">
+        <img src="../uploads/Reference.png" alt="Reference video in corner of animation frame">
+        <div class="article-img-caption">Reference footage composited into the corner of the animation frame, small enough not to distract, visible enough to be useful.</div>
+      </div>
+      <div class="highlight-cyan">
+        A reviewer working without your reference is essentially marking your work against an invisible brief.
+      </div>
+    </div>
+
+    <!-- 02 -->
+    <div class="article-section reveal">
+      <div class="section-number">02</div>
+      <h2 class="section-heading">Do Not Send a Screen Recording</h2>
+      <p class="article-p">Quality matters more than you think. A screen recording of your viewport introduces compression artifacts, frame drops, and inconsistent playback speed that make it genuinely harder to read timing and spacing accurately.</p>
+      <p class="article-p">Export a proper playblast from your software at a consistent frame rate. Specify what that frame rate is. 24fps, 25fps, and 30fps read very differently, and a reviewer needs to know which world they are in.</p>
+      <p class="article-p">If you are working on a cycle, include multiple camera angles: side, front, and perspective as a minimum. A walk cycle that looks fine from the side can fall apart completely from the front, and you want to know that.</p>
+    </div>
+
+    <!-- 03 -->
+    <div class="article-section reveal">
+      <div class="section-number">03</div>
+      <h2 class="section-heading">Light Your Scene</h2>
+      <p class="article-p">Flat, unlit geometry makes it significantly harder to evaluate contact points, volume, and weight. You do not need a full lighting setup. A simple three-point light rig or ambient occlusion pass is enough.</p>
+      <p class="article-p">Good lighting reveals the silhouette. It shows where the foot actually contacts the ground, how the body mass shifts, whether the overlap is reading. These are things that disappear in a grey blob of unlit geometry.</p>
+    </div>
+
+    <!-- 04 -->
+    <div class="article-section reveal">
+      <div class="section-number">04</div>
+      <h2 class="section-heading">Give Your Shot a World to Move In</h2>
+      <p class="article-p">For dynamic shots especially, place simple geometry in your scene: boxes, planes, basic shapes, to give the eye reference points in 3D space.</p>
+      <p class="article-p">Movement reads differently when there is something to move past. A character jumping across an empty void tells you very little. The same jump over a crate tells you everything about arc height, timing, and landing weight.</p>
+    </div>
+
+    <!-- 05 -->
+    <div class="article-section reveal">
+      <div class="section-number">05</div>
+      <h2 class="section-heading">Know Your Camera</h2>
+      <p class="article-p">Work out your final camera early and animate to it.</p>
+      <p class="article-p">Include your final camera in the playblast. If the reviewer is watching a different frame than the one the shot will be seen in, their notes on composition, silhouette, and staging will not apply to what actually matters.</p>
+    </div>
+
+    <!-- 06 -->
+    <div class="article-section reveal">
+      <div class="section-number">06</div>
+      <h2 class="section-heading">No Music</h2>
+      <p class="article-p">It feels natural to add a track under your shot. It sets a mood, fills the silence, makes the playback feel more alive. It also makes it significantly harder to read your animation.</p>
+      <p class="article-p">Music manipulates emotional perception. A mediocre acting performance can feel compelling set to the right track. A timing issue can be masked by a beat. A reviewer listening to music while watching your shot is not giving you notes on your animation. They are giving you notes on your animation plus the emotional scaffolding the music is providing.</p>
+      <div class="highlight-magenta">
+        Submit clean. No music, no sound effects unless they are integral to the shot.
+      </div>
+    </div>
+
+    <!-- 07 -->
+    <div class="article-section reveal">
+      <div class="section-number">07</div>
+      <h2 class="section-heading">When to Ask for Feedback</h2>
+      <p class="article-p">This might be the most important section of this entire article, because timing your feedback request correctly can save you weeks of wasted work.</p>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-stage">Idea and Storyboard</div>
+          <div class="timeline-verdict">
+            <span class="verdict-badge verdict-good">Good Moment</span>
+            <span style="font-size:13px;color:var(--muted);font-weight:300">You can course-correct the concept before a single keyframe is set.</span>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-stage">Pre-production and Reference</div>
+          <div class="timeline-verdict">
+            <span class="verdict-badge verdict-good">Very Good Moment</span>
+            <span style="font-size:13px;color:var(--muted);font-weight:300">Locking your reference early means your animation has a clear direction from the start.</span>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-stage">First Pass Blocking</div>
+          <div class="timeline-verdict">
+            <span class="verdict-badge verdict-ideal">Ideal Moment</span>
+            <span style="font-size:13px;color:var(--muted);font-weight:300">Poses and timing are roughed in, the intention is readable, and everything can still change. Highest return on investment.</span>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-stage">Blocking+</div>
+          <div class="timeline-verdict">
+            <span class="verdict-badge verdict-good">Very Good Moment</span>
+            <span style="font-size:13px;color:var(--muted);font-weight:300">The structure is there. The details are not yet locked in.</span>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-stage">Spline</div>
+          <div class="timeline-verdict">
+            <span class="verdict-badge verdict-ok">Still Worth It</span>
+            <span style="font-size:13px;color:var(--muted);font-weight:300">You will likely need to revisit timing and curves, but the feedback is still actionable.</span>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-stage">Polish</div>
+          <div class="timeline-verdict">
+            <span class="verdict-badge verdict-late">Learn From It</span>
+            <span style="font-size:13px;color:var(--muted);font-weight:300">Most valuable as a learning tool for your next shot. Many notes may require going back further than feels comfortable.</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="article-p" style="margin-top:28px">The earlier you ask, the more your work benefits. The later you ask, the more you learn.</p>
+    </div>
+
+    <!-- Closing -->
+    <div class="article-closing reveal">
+      Getting feedback is an investment. The quality of what you put in front of a reviewer determines the quality of what you get back. A well-prepared submission does not just make the reviewer's job easier. It makes your own work better before the notes even arrive.
+    </div>
+
+  </div>
+</main>
+
+<!-- ── CTA ── -->
+<section class="article-cta reveal">
+  <div class="container">
+    <h2>Ready to get feedback?</h2>
+    <p>Choose your review format and submit your shot.</p>
+    <a href="../index.html#tiers" class="btn btn-primary">
+      See Review Options
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M2 7H12M8 3L12 7L8 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer id="footer">
+  <div class="footer-logo">
+    <a href="../index.html"><img src="../uploads/bouncing_ball_academy_Recraft_V3-c68a5b2c.svg" alt="Bouncing Ball Academy"></a>
+  </div>
+  <ul class="footer-links">
+    <li><a href="../index.html#about">About</a></li>
+    <li><a href="../index.html#tiers">Services</a></li>
+    <li><a href="../index.html#how">How it Works</a></li>
+    <li><a href="../index.html#resources">Resources</a></li>
+    <li><a href="../index.html#contact">Contact</a></li>
+  </ul>
+  <div class="footer-copy">© 2026 Bouncing Ball Academy</div>
+</footer>
+
+<script>
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+}, { passive: true });
+
+const navToggle = document.getElementById('nav-toggle');
+const mobileMenu = document.getElementById('mobile-menu');
+const toggleMenu = (force) => {
+  const willOpen = force !== undefined ? force : !mobileMenu.classList.contains('open');
+  mobileMenu.classList.toggle('open', willOpen);
+  navToggle.classList.toggle('open', willOpen);
+  navToggle.setAttribute('aria-expanded', String(willOpen));
+  document.body.style.overflow = willOpen ? 'hidden' : '';
+};
+navToggle.addEventListener('click', () => toggleMenu());
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => toggleMenu(false)));
+
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }});
+}, { threshold: 0.08 });
+revealEls.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

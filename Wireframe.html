@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bouncing Ball Academy — Wireframe</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0e0e0e; font-family: 'Caveat', cursive; }
+
+  :root {
+    --c-primary: #4de8e8;
+    --c-accent: #e054b8;
+    --c-primary-bg: rgba(77,232,232,0.08);
+    --c-accent-bg: rgba(224,84,184,0.06);
+    --c-primary-border: rgba(77,232,232,0.5);
+    --c-accent-border: rgba(224,84,184,0.4);
+  }
+
+  /* Wireframe primitives */
+  .wf-box {
+    background: repeating-linear-gradient(
+      45deg,
+      #1e1e1e,
+      #1e1e1e 4px,
+      #252525 4px,
+      #252525 8px
+    );
+    border: 1.5px dashed #444;
+    display: flex; align-items: center; justify-content: center;
+    color: #666; font-family: 'Caveat', cursive; font-size: 14px;
+    text-align: center; padding: 8px;
+  }
+  .wf-img {
+    background: repeating-linear-gradient(
+      -45deg,
+      #1a1a1a,
+      #1a1a1a 5px,
+      #222 5px,
+      #222 10px
+    );
+    border: 1.5px dashed #555;
+    display: flex; align-items: center; justify-content: center;
+    color: #555; font-family: 'Caveat', cursive; font-size: 13px;
+    text-align: center; flex-direction: column; gap: 4px;
+  }
+  .wf-section { border: 1.5px solid #333; padding: 20px; background: #111; }
+  .wf-label { font-family: 'Caveat', cursive; color: #888; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; }
+  .wf-h1 { font-family: 'Caveat', cursive; color: #e8e8e8; font-size: 36px; font-weight: 700; line-height: 1.1; }
+  .wf-h2 { font-family: 'Caveat', cursive; color: #e8e8e8; font-size: 28px; font-weight: 700; }
+  .wf-h3 { font-family: 'Caveat', cursive; color: #d0d0d0; font-size: 20px; font-weight: 600; }
+  .wf-body { font-family: 'Caveat', cursive; color: #888; font-size: 16px; line-height: 1.5; }
+  .wf-pill { 
+    display: inline-block; padding: 6px 14px; 
+    border: 1.5px solid #555; border-radius: 4px;
+    font-family: 'Caveat', cursive; color: #aaa; font-size: 15px;
+  }
+  .wf-pill.accent { 
+    border-color: var(--c-primary); color: var(--c-primary); 
+    background: var(--c-primary-bg);
+  }
+  .wf-pill.filled { 
+    background: var(--c-primary); color: #0e0e0e; border-color: var(--c-primary);
+  }
+  .wf-divider { border: none; border-top: 1.5px dashed #2a2a2a; margin: 16px 0; }
+  .tag { 
+    display: inline-block; padding: 2px 8px; 
+    background: rgba(77,232,232,0.15); 
+    border: 1px solid var(--c-primary-border);
+    border-radius: 3px; font-size: 11px; 
+    color: var(--c-primary); font-family: 'Caveat', cursive; 
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .sketch-arrow { font-size: 22px; color: #555; }
+  .section-bracket {
+    border-left: 3px solid #333;
+    padding-left: 12px;
+    margin-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+
+const { useState } = React;
+
+/* ── Reusable primitives ── */
+const Box = ({ w, h, label, style }) =>
+<div className="wf-box" style={{ width: w, height: h, minHeight: h, ...style }}>
+    <span>{label}</span>
+  </div>;
+
+
+const ImgBox = ({ w, h, label, style }) =>
+<div className="wf-img" style={{ width: w, height: h, minHeight: h, ...style }}>
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect x="1" y="1" width="26" height="26" rx="2" stroke="#555" strokeWidth="1.5" strokeDasharray="4 2" />
+      <path d="M4 20 L9 13 L14 17 L19 10 L24 20Z" fill="#333" />
+      <circle cx="9" cy="9" r="3" fill="#333" />
+    </svg>
+    <span style={{ color: '#555', fontSize: 12 }}>{label}</span>
+  </div>;
+
+
+const Pill = ({ label, accent, filled, style }) =>
+<span className={`wf-pill${accent ? ' accent' : ''}${filled ? ' filled' : ''}`} style={{ ...style, backgroundColor: "rgb(84, 224, 222)", color: "rgb(224, 84, 184)" }}>{label}</span>;
+
+
+const Divider = () => <hr className="wf-divider" />;
+
+/* ── NAV ── */
+const NavSection = () =>
+<div className="wf-section" style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 20px', borderBottom: '1.5px dashed #2a2a2a' }}>
+    <div style={{ flex: '0 0 auto' }}>
+      <ImgBox w={140} h={44} label="logo" />
+    </div>
+    <div style={{ flex: 1, display: 'flex', justifyContent: 'center', gap: 24 }}>
+      {['About', 'Services', 'How it Works', 'Contact'].map((l) =>
+    <span key={l} style={{ color: '#666', fontSize: 16, borderBottom: '1px dashed #444', paddingBottom: 2 }}>{l}</span>
+    )}
+    </div>
+    <div style={{ flex: '0 0 auto' }}>
+      <Pill label="Request a Review →" filled />
+    </div>
+  </div>;
+
+
+/* ── HERO VARIANT A — bottom-left content stack ── */
+const HeroA = () =>
+<div style={{ position: 'relative', height: 480, border: '1.5px dashed #444', overflow: 'hidden' }}>
+    <ImgBox w="100%" h={480} label="FULLSCREEN VIDEO BG" style={{ position: 'absolute', inset: 0 }} />
+    {/* gradient overlay sketch */}
+    <div style={{
+    position: 'absolute', inset: 0,
+    background: 'linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.3) 60%, transparent 100%)'
+  }} />
+    {/* bottom-left content */}
+    <div style={{ position: 'absolute', bottom: 40, left: 40, maxWidth: 520 }}>
+      <div className="tag" style={{ marginBottom: 10 }}>by Vincenzo Giaquinto · ILM · Framestore</div>
+      <div className="wf-h1" style={{ marginBottom: 8 }}>
+        Professional Animation<br />
+        <span style={{ color: '#e054b8', fontStyle: 'italic' }}>Feedback</span>
+      </div>
+      <div className="wf-body" style={{ marginBottom: 20 }}>
+        Expert critique from a working VFX animator.<br />Fast turnaround. Honest notes. Real results.
+      </div>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+        <Pill label="▶ Watch Showreel" accent />
+        <Pill label="Request a Review →" filled />
+      </div>
+    </div>
+  </div>;
+
+
+/* ── HERO VARIANT B — centered + large CTA box ── */
+const HeroB = () =>
+<div style={{ position: 'relative', height: 480, border: '1.5px dashed #444', overflow: 'hidden' }}>
+    <ImgBox w="100%" h={480} label="FULLSCREEN VIDEO BG" style={{ position: 'absolute', inset: 0 }} />
+    <div style={{
+    position: 'absolute', inset: 0,
+    background: 'linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.7) 100%)'
+  }} />
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 48, gap: 20 }}>
+      <div style={{ textAlign: 'center' }}>
+        <div className="tag" style={{ marginBottom: 10 }}>ILM · Framestore · 1920vfx</div>
+        <div className="wf-h1" style={{ textAlign: 'center', marginBottom: 8 }}>
+          Professional Animation<br />
+          <span style={{ color: '#e054b8', fontStyle: 'italic' }}>Feedback</span>
+        </div>
+        <div className="wf-body" style={{ textAlign: 'center', marginBottom: 20 }}>Expert critique. Fast turnaround. Real results.</div>
+      </div>
+      <div style={{ display: 'flex', gap: 16 }}>
+        <div style={{
+        border: '1.5px dashed #777', padding: '14px 24px', borderRadius: 4,
+        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
+        background: 'rgba(255,255,255,0.04)'
+      }}>
+          <span style={{ color: '#888', fontSize: 13 }}>▶ WATCH</span>
+          <span style={{ color: '#ccc', fontSize: 17, fontFamily: 'Caveat', fontWeight: 700 }}>Showreel</span>
+        </div>
+        <div style={{
+        border: '1.5px solid #e054b8', padding: '14px 24px', borderRadius: 4,
+        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
+        background: 'rgba(224,84,184,0.12)'
+      }}>
+          <span style={{ color: '#e054b8', fontSize: 13 }}>✦ GET FEEDBACK</span>
+          <span style={{ color: '#fff', fontSize: 17, fontFamily: 'Caveat', fontWeight: 700 }}>Request a Review</span>
+        </div>
+      </div>
+    </div>
+  </div>;
+
+
+/* ── CREDENTIALS STRIP ── */
+const CredStrip = () =>
+<div style={{
+  background: '#161616', borderTop: '1px dashed #2a2a2a', borderBottom: '1px dashed #2a2a2a',
+  padding: '10px 24px', display: 'flex', alignItems: 'center', gap: 12, overflow: 'hidden'
+}}>
+    <span style={{ color: '#555', fontSize: 13, whiteSpace: 'nowrap' }}>Credits:</span>
+    <span style={{ color: '#777', fontSize: 14, fontFamily: 'Caveat', letterSpacing: 0.5 }}>
+      Industrial Light &amp; Magic &nbsp;·&nbsp; Framestore &nbsp;·&nbsp; 1920vfx &nbsp;·&nbsp; The Sandman &nbsp;·&nbsp; The Creator &nbsp;·&nbsp; Lost Ollie &nbsp;·&nbsp; Dolittle &nbsp;·&nbsp; The Midnight Sky &nbsp;·&nbsp; A Boy Called Christmas &nbsp;·&nbsp; The Suicide Squad &nbsp;·&nbsp; Tom &amp; Jerry
+    </span>
+  </div>;
+
+
+/* ── ABOUT ── */
+const AboutSection = () =>
+<div className="wf-section" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 40, padding: '48px 40px' }}>
+    <div>
+      <div className="tag" style={{ marginBottom: 12 }}>About BBA</div>
+      <div className="wf-h2" style={{ marginBottom: 16 }}>Back to basics.<br />The bouncing ball<br />never lies.</div>
+      <Divider />
+      <div className="wf-body" style={{ marginBottom: 12 }}>
+        Philosophy text block — 2-3 short paragraphs explaining the academy approach. Focus on honest, actionable feedback rooted in classical animation fundamentals.
+      </div>
+      <div className="wf-body">
+        Founded by Vincenzo Giaquinto, animator at ILM, Framestore, and 1920vfx with credits across major productions.
+      </div>
+    </div>
+    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 24, borderLeft: '1.5px dashed #2a2a2a', paddingLeft: 40 }}>
+      {[
+    { stat: '6+', label: 'Years of industry experience' },
+    { stat: '7 day', label: 'Maximum delivery time' },
+    { stat: '3', label: 'Review formats available' }].
+    map(({ stat, label }) =>
+    <div key={stat}>
+          <div style={{ fontFamily: 'Caveat', fontStyle: 'italic', fontWeight: 700, fontSize: 52, color: '#e8e8e8', lineHeight: 1 }}>{stat}</div>
+          <div style={{ color: '#555', fontSize: 16, fontFamily: 'Caveat' }}>{label}</div>
+        </div>
+    )}
+    </div>
+  </div>;
+
+
+/* ── REVIEW TIERS — variant A: equal cards ── */
+const TiersA = () =>
+<div className="wf-section" style={{ padding: '48px 40px' }}>
+    <div style={{ textAlign: 'center', marginBottom: 32 }}>
+      <div className="tag" style={{ marginBottom: 8 }}>Services</div>
+      <div className="wf-h2">Review Tiers</div>
+    </div>
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 20 }}>
+      {[
+    { name: 'Syncsketch Written', price: '£25', duration: 'Written notes via Syncsketch', cta: 'Get Written Review', featured: false },
+    { name: 'Video Review', price: '£35', duration: '15 min video feedback', cta: 'Get Video Review', featured: true, badge: 'Most Popular' },
+    { name: 'Extended Video', price: '£50', duration: '30 min deep-dive review', cta: 'Get Extended Review', featured: false }].
+    map(({ name, price, duration, cta, featured, badge }) =>
+    <div key={name} style={{
+      border: featured ? '2px solid #e054b8' : '1.5px dashed #333',
+      borderRadius: 4, padding: '28px 24px',
+      background: featured ? 'rgba(224,84,184,0.06)' : '#111',
+      position: 'relative'
+    }}>
+          {badge && <div className="tag" style={{ position: 'absolute', top: -14, left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap' }}>{badge}</div>}
+          <div style={{ color: '#888', fontSize: 16, fontFamily: 'Caveat', marginBottom: 8 }}>{name}</div>
+          <div style={{ fontFamily: 'Caveat', fontStyle: 'italic', fontWeight: 700, fontSize: 56, color: featured ? '#e054b8' : '#e8e8e8', lineHeight: 1, marginBottom: 8 }}>{price}</div>
+          <div style={{ color: '#555', fontSize: 15, fontFamily: 'Caveat', marginBottom: 24 }}>{duration}</div>
+          <Divider />
+          <div style={{ marginTop: 16 }}>
+            <Pill label={cta + ' →'} filled={featured} accent={!featured} style={{ display: 'block', textAlign: 'center' }} />
+          </div>
+        </div>
+    )}
+    </div>
+  </div>;
+
+
+/* ── REVIEW TIERS — variant B: horizontal list ── */
+const TiersB = () =>
+<div className="wf-section" style={{ padding: '48px 40px' }}>
+    <div style={{ textAlign: 'center', marginBottom: 32 }}>
+      <div className="tag" style={{ marginBottom: 8 }}>Services</div>
+      <div className="wf-h2">Choose Your Review</div>
+    </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 700, margin: '0 auto' }}>
+      {[
+    { name: 'Syncsketch Written', price: '£25', duration: 'Written notes via Syncsketch', featured: false },
+    { name: 'Video Review — 15min', price: '£35', duration: 'Video walkthrough, 15 minutes', featured: true },
+    { name: 'Extended Video — 30min', price: '£50', duration: 'In-depth video session, 30 minutes', featured: false }].
+    map(({ name, price, duration, featured }) =>
+    <div key={name} style={{
+      display: 'flex', alignItems: 'center', gap: 24,
+      border: featured ? '2px solid #e054b8' : '1.5px dashed #333',
+      borderRadius: 4, padding: '16px 24px',
+      background: featured ? 'rgba(224,84,184,0.06)' : '#111'
+    }}>
+          {featured && <div className="tag" style={{ flexShrink: 0 }}>Popular</div>}
+          <div style={{ flex: 1 }}>
+            <div style={{ color: '#ccc', fontSize: 18, fontFamily: 'Caveat', fontWeight: 700 }}>{name}</div>
+            <div style={{ color: '#555', fontSize: 14, fontFamily: 'Caveat' }}>{duration}</div>
+          </div>
+          <div style={{ fontFamily: 'Caveat', fontStyle: 'italic', fontWeight: 700, fontSize: 36, color: featured ? '#e054b8' : '#e8e8e8', minWidth: 60, textAlign: 'right' }}>{price}</div>
+          <Pill label="Get →" filled={featured} accent={!featured} style={{ flexShrink: 0 }} />
+        </div>
+    )}
+    </div>
+  </div>;
+
+
+/* ── HOW IT WORKS ── */
+const HowItWorks = () =>
+<div className="wf-section" style={{ padding: '48px 40px' }}>
+    <div style={{ textAlign: 'center', marginBottom: 32 }}>
+      <div className="tag" style={{ marginBottom: 8 }}>Process</div>
+      <div className="wf-h2">How it Works</div>
+    </div>
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 16 }}>
+      {[
+    { n: '01', title: 'Submit Shot', desc: 'Share your animation via link or file upload' },
+    { n: '02', title: 'Complete Payment', desc: 'Secure checkout, choose your review tier' },
+    { n: '03', title: 'Review in Progress', desc: 'Vincenzo watches and annotates your work' },
+    { n: '04', title: 'Feedback Delivered', desc: 'Receive your notes within 7 days' }].
+    map(({ n, title, desc }) =>
+    <div key={n} style={{ border: '1.5px dashed #2a2a2a', padding: '20px 16px', borderRadius: 4, background: '#111' }}>
+          <div style={{ fontFamily: 'Caveat', fontStyle: 'italic', fontWeight: 700, fontSize: 40, color: '#e054b8', lineHeight: 1, marginBottom: 8 }}>{n}</div>
+          <div style={{ fontFamily: 'Caveat', fontWeight: 700, fontSize: 18, color: '#ccc', marginBottom: 6 }}>{title}</div>
+          <div style={{ fontFamily: 'Caveat', fontSize: 15, color: '#555' }}>{desc}</div>
+        </div>
+    )}
+    </div>
+  </div>;
+
+
+/* ── FOOTER ── */
+const FooterSection = () =>
+<div className="wf-section" style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '16px 24px', borderTop: '1.5px dashed #2a2a2a', background: '#0a0a0a' }}>
+    <ImgBox w={110} h={36} label="logo" />
+    <div style={{ flex: 1, display: 'flex', justifyContent: 'center', gap: 24 }}>
+      {['About', 'Services', 'How it Works', 'Contact'].map((l) =>
+    <span key={l} style={{ color: '#444', fontSize: 14 }}>{l}</span>
+    )}
+    </div>
+    <div style={{ color: '#333', fontSize: 13, fontFamily: 'Caveat' }}>© 2025 Bouncing Ball Academy</div>
+  </div>;
+
+
+/* ── FULL PAGE COMP ── */
+const FullPage = ({ heroVariant, tiersVariant }) =>
+<div style={{ width: 900, background: '#0e0e0e', border: '1.5px solid #2a2a2a' }}>
+    {/* label */}
+    <div style={{ background: '#161616', padding: '6px 14px', borderBottom: '1px solid #2a2a2a', display: 'flex', alignItems: 'center', gap: 12 }}>
+      <span style={{ color: '#555', fontSize: 12, fontFamily: 'Caveat', letterSpacing: 2 }}>SECTION FLOW</span>
+      <span style={{ color: '#333', fontSize: 12, fontFamily: 'Caveat' }}>Hero: {heroVariant === 'A' ? 'bottom-left stack' : 'centered + boxes'} · Tiers: {tiersVariant === 'A' ? 'cards grid' : 'horizontal list'}</span>
+    </div>
+    <NavSection />
+    {heroVariant === 'A' ? <HeroA /> : <HeroB />}
+    <CredStrip />
+    <AboutSection />
+    {tiersVariant === 'A' ? <TiersA /> : <TiersB />}
+    <HowItWorks />
+    <FooterSection />
+  </div>;
+
+
+/* ── APP ── */
+function App() {
+  return (
+    <DesignCanvas title="Bouncing Ball Academy — Wireframe Explorations">
+      <DCSection id="hero" title="Hero CTAs">
+        <DCArtboard id="hero-a" label="A · Bottom-left stack" width={900} height={560}>
+          <div style={{ width: 900, background: '#0e0e0e', border: '1.5px solid #2a2a2a' }}>
+            <NavSection />
+            <HeroA />
+            <CredStrip />
+          </div>
+        </DCArtboard>
+        <DCArtboard id="hero-b" label="B · Centered + box CTAs" width={900} height={560}>
+          <div style={{ width: 900, background: '#0e0e0e', border: '1.5px solid #2a2a2a' }}>
+            <NavSection />
+            <HeroB />
+            <CredStrip />
+          </div>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="tiers" title="Review Tiers">
+        <DCArtboard id="tiers-a" label="A · Card Grid (3-col)" width={900} height={400}>
+          <div style={{ width: 900, background: '#0e0e0e', border: '1.5px solid #2a2a2a' }}>
+            <TiersA />
+          </div>
+        </DCArtboard>
+        <DCArtboard id="tiers-b" label="B · Horizontal List" width={900} height={400}>
+          <div style={{ width: 900, background: '#0e0e0e', border: '1.5px solid #2a2a2a' }}>
+            <TiersB />
+          </div>
+        </DCArtboard>
+      </DCSection>
+
+      <DCSection id="full" title="Full Page Compositions">
+        <DCArtboard id="full-aa" label="Hero A + Cards A" width={900} height={2200}>
+          <FullPage heroVariant="A" tiersVariant="A" />
+        </DCArtboard>
+        <DCArtboard id="full-bb" label="Hero B + List B" width={900} height={2200}>
+          <FullPage heroVariant="B" tiersVariant="B" />
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>);
+
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>

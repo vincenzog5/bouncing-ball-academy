@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" width="520" height="120">
+  <defs>
+    
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c8f5f5"></stop>
+      <stop offset="50%" stop-color="#e8fafa"></stop>
+      <stop offset="100%" stop-color="#b8eef5"></stop>
+    </linearGradient>
+    <linearGradient id="swipeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e054b8" stop-opacity="0"></stop>
+      <stop offset="30%" stop-color="#e054b8"></stop>
+      <stop offset="70%" stop-color="#c840a0"></stop>
+      <stop offset="100%" stop-color="#e054b8" stop-opacity="0"></stop>
+    </linearGradient>
+  </defs>
+
+  
+  <path d="M 30 88 Q 260 102 490 84" stroke="url(#swipeGrad)" stroke-width="2.5" fill="none" stroke-linecap="round"></path>
+  
+  <path d="M 60 94 Q 260 106 460 90" stroke="#e054b8" stroke-width="0.8" fill="none" stroke-linecap="round" opacity="0.4"></path>
+
+  
+  <path d="M 42 52 Q 120 -2 200 48" stroke="#c8f5f5" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-dasharray="3 5" opacity="0.55"></path>
+  
+  <circle cx="120" cy="7" r="6" fill="#e8f8ff" opacity="0.9"></circle>
+  <circle cx="120" cy="7" r="3" fill="#4de8e8" opacity="0.7"></circle>
+  
+  <line x1="200" y1="46" x2="208" y2="38" stroke="#e054b8" stroke-width="1.2" stroke-linecap="round" opacity="0.7"></line>
+  <line x1="200" y1="46" x2="210" y2="48" stroke="#e054b8" stroke-width="1.2" stroke-linecap="round" opacity="0.7"></line>
+  <line x1="200" y1="46" x2="204" y2="56" stroke="#e054b8" stroke-width="1" stroke-linecap="round" opacity="0.5"></line>
+
+  
+  <text x="26" y="82" font-family="&#39;Playfair Display&#39;, Georgia, serif" font-style="italic" font-weight="900" font-size="72" fill="url(#textGrad)" letter-spacing="-1">BouncingBall</text>
+
+  
+  <text x="260" y="108" font-family="&#39;Outfit&#39;, sans-serif" font-weight="500" font-size="13" fill="#e054b8" letter-spacing="6" text-anchor="middle">· ACADEMY ·</text>
+
+</svg>

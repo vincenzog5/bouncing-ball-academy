@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bouncing Ball Academy | Professional 3D Animation Feedback</title>
+<meta name="description" content="Professional 3D animation feedback from a VFX animator with credits at ILM and Framestore. Written annotations and recorded video reviews delivered within 7 days.">
+<meta property="og:title" content="Bouncing Ball Academy | Professional 3D Animation Feedback">
+<meta property="og:description" content="Professional 3D animation feedback from a VFX animator with credits at ILM and Framestore. Written annotations and recorded video reviews delivered within 7 days.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta name="theme-color" content="#080808">
+
+<template id="__bundler_thumbnail" data-bg-color="#080808">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <!-- Dark bg -->
+    <rect width="1200" height="800" fill="#080808"/>
+    <!-- Bouncing ball arc -->
+    <path d="M 300 600 Q 600 150 900 600" stroke="#4de8e8" stroke-width="3" fill="none" stroke-dasharray="12 8" opacity="0.6"/>
+    <!-- Ball at apex -->
+    <circle cx="600" cy="155" r="28" fill="#4de8e8" opacity="0.9"/>
+    <circle cx="600" cy="155" r="14" fill="#080808" opacity="0.5"/>
+    <!-- Shadow at bounce points -->
+    <ellipse cx="300" cy="608" rx="22" ry="6" fill="#4de8e8" opacity="0.25"/>
+    <ellipse cx="900" cy="608" rx="22" ry="6" fill="#4de8e8" opacity="0.25"/>
+    <!-- BBA wordmark placeholder lines -->
+    <rect x="340" y="670" width="520" height="8" rx="4" fill="#f0eeeb" opacity="0.15"/>
+    <rect x="460" y="690" width="280" height="5" rx="2" fill="#e054b8" opacity="0.3"/>
+  </svg>
+</template>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700;1,900&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --cyan:    #4de8e8;
+  --pink:    #e054b8;
+  --bg:      #080808;
+  --surface: #101010;
+  --surface2: #161616;
+  --border:  rgba(255,255,255,0.07);
+  --text:    #f0eeeb;
+  --muted:   #888;
+  --dim:     #444;
+  --ff-display: 'Playfair Display', Georgia, serif;
+  --ff-body:    'Outfit', sans-serif;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--ff-body);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+
+/* ── Utility ── */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+.tag {
+  display: inline-block;
+  font-family: var(--ff-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  border: 1px solid rgba(77,232,232,0.3);
+  background: rgba(77,232,232,0.06);
+  padding: 4px 10px;
+  border-radius: 2px;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--ff-body); font-size: 14px; font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 12px 24px; border-radius: 3px;
+  cursor: pointer; transition: all 0.2s ease; border: none;
+}
+.btn-primary {
+  background: var(--cyan); color: #060606;
+}
+.btn-primary:hover { background: #6ef0f0; transform: translateY(-1px); }
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.04); }
+.btn-ghost svg, .btn-primary svg { flex-shrink: 0; }
+
+/* ─────────────────────────────────────────
+   SPLASH SCREEN
+───────────────────────────────────────── */
+#splash {
+  position: fixed; inset: 0; z-index: 999;
+  background: #080808;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.6s ease;
+}
+#splash.hidden { opacity: 0; pointer-events: none; }
+.splash-logo {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: splashIn 0.7s ease 0.2s forwards;
+}
+.splash-logo img { height: 80px; width: auto; }
+@keyframes splashIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─────────────────────────────────────────
+   NAV
+───────────────────────────────────────── */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 0 40px;
+  height: 84px;
+  display: flex; align-items: center;
+  background: linear-gradient(to bottom, rgba(8,8,8,0.95) 0%, rgba(8,8,8,0) 100%);
+  transition: background 0.3s;
+}
+#nav.scrolled {
+  background: rgba(8,8,8,0.96);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+.nav-logo { flex: 0 0 auto; }
+.nav-logo img { height: 72px; width: auto; }
+.nav-links {
+  flex: 1; display: flex; justify-content: center; gap: 36px;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 13px; font-weight: 400; letter-spacing: 0.05em;
+  color: rgba(240,238,235,0.65);
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-cta { flex: 0 0 auto; }
+
+/* ─────────────────────────────────────────
+   HERO
+───────────────────────────────────────── */
+#hero {
+  position: relative;
+  width: 100%; height: 100vh; min-height: 600px;
+  overflow: hidden;
+  display: flex; align-items: flex-end;
+}
+.hero-video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  z-index: 0;
+}
+.hero-overlay {
+  position: absolute; inset: 0; z-index: 1;
+  background:
+    linear-gradient(to top,    rgba(8,8,8,0.96) 0%,  rgba(8,8,8,0.5) 40%, transparent 70%),
+    linear-gradient(to right,  rgba(8,8,8,0.7)  0%, transparent 60%);
+}
+.hero-content {
+  position: relative; z-index: 2;
+  padding: 0 80px 72px;
+  max-width: 780px;
+}
+.hero-eyebrow {
+  margin-bottom: 20px;
+  opacity: 0; transform: translateY(16px);
+  animation: fadeUp 0.7s ease 0.3s forwards;
+}
+.hero-headline {
+  font-family: var(--ff-display);
+  font-size: clamp(48px, 6vw, 82px);
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin-bottom: 20px;
+}
+.hero-headline .line1 {
+  display: block;
+  opacity: 0; transform: translateY(24px);
+  animation: fadeUp 0.7s ease 0.55s forwards;
+}
+.hero-headline .line2 {
+  display: block;
+  font-style: italic;
+  color: var(--cyan);
+  opacity: 0; transform: translateY(24px);
+  animation: fadeUp 0.7s ease 0.75s forwards;
+}
+.hero-sub {
+  font-size: 16px; font-weight: 300; color: rgba(240,238,235,0.65);
+  max-width: 420px; margin-bottom: 36px;
+  opacity: 0; transform: translateY(16px);
+  animation: fadeUp 0.7s ease 1s forwards;
+}
+.hero-ctas {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  opacity: 0; transform: translateY(16px);
+  animation: fadeUp 0.7s ease 1.15s forwards;
+}
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─────────────────────────────────────────
+   CREDENTIALS STRIP
+───────────────────────────────────────── */
+#credentials {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.marquee-track {
+  display: inline-flex; gap: 0;
+  animation: marquee 30s linear infinite;
+}
+.marquee-track:hover { animation-play-state: paused; }
+.marquee-inner {
+  display: inline-flex; align-items: center; gap: 0;
+}
+.marquee-item {
+  display: inline-flex; align-items: center; gap: 28px;
+  padding: 0 28px;
+  font-size: 12px; font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--muted);
+}
+.marquee-item span { color: rgba(240,238,235,0.45); }
+.marquee-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--cyan); opacity: 0.4; flex-shrink: 0;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ─────────────────────────────────────────
+   ABOUT
+───────────────────────────────────────── */
+#about {
+  padding: 100px 0;
+  border-bottom: 1px solid var(--border);
+}
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+  align-items: center;
+}
+.about-text .tag { margin-bottom: 20px; }
+.about-text h2 {
+  font-family: var(--ff-display);
+  font-size: clamp(32px, 3.5vw, 46px);
+  font-weight: 700; line-height: 1.15;
+  margin-bottom: 28px; color: var(--text);
+}
+.about-text h2 em {
+  font-style: italic; color: var(--cyan);
+}
+.about-text p {
+  font-size: 15px; font-weight: 300; color: rgba(240,238,235,0.65);
+  line-height: 1.75; margin-bottom: 16px;
+}
+.about-text p:last-child { margin-bottom: 0; }
+.about-stats {
+  padding-left: 60px;
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 40px;
+}
+.stat-item {}
+.stat-number {
+  font-family: var(--ff-display);
+  font-style: italic;
+  font-size: clamp(52px, 6vw, 76px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.stat-label {
+  font-size: 13px; font-weight: 400;
+  color: var(--muted); margin-top: 6px;
+  letter-spacing: 0.04em;
+}
+.stat-divider {
+  width: 32px; height: 1px;
+  background: linear-gradient(to right, var(--cyan), transparent);
+  margin-bottom: 10px;
+}
+
+/* ─────────────────────────────────────────
+   MENTOR PREVIEW
+───────────────────────────────────────── */
+#mentor-preview {
+  padding: 100px 0;
+  border-bottom: 1px solid var(--border);
+}
+.mentor-preview-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 80px;
+  align-items: center;
+}
+.mentor-preview-photo-wrap {
+  position: relative;
+}
+.mentor-preview-photo-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, rgba(77,232,232,0.2) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 1;
+}
+.mentor-preview-photo {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 3px;
+  filter: grayscale(15%) contrast(1.05);
+  border: 1px solid var(--border);
+  display: block;
+}
+.mentor-preview-studios {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-top: 14px;
+}
+.mentor-preview-studios .studio-tag {
+  font-size: 10px; font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--dim);
+  border: 1px solid var(--border);
+  padding: 3px 8px; border-radius: 2px;
+}
+.mentor-preview-content {}
+.mentor-preview-content .tag { margin-bottom: 20px; }
+.mentor-preview-name {
+  font-family: var(--ff-display);
+  font-size: clamp(36px, 4vw, 56px);
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.mentor-preview-title {
+  font-size: 12px; font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--cyan);
+  margin-bottom: 28px;
+  opacity: 0.8;
+}
+.mentor-preview-bio {
+  font-size: 15px; font-weight: 300;
+  color: rgba(240,238,235,0.65);
+  line-height: 1.8;
+  max-width: 520px;
+  margin-bottom: 36px;
+  border-left: 2px solid rgba(77,232,232,0.3);
+  padding-left: 22px;
+}
+
+/* ─────────────────────────────────────────
+   REVIEW TIERS
+───────────────────────────────────────── */
+#tiers {
+  padding: 100px 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.section-header {
+  text-align: center; margin-bottom: 56px;
+}
+.section-header .tag { margin-bottom: 14px; }
+.section-header h2 {
+  font-family: var(--ff-display);
+  font-size: clamp(32px, 3.5vw, 46px);
+  font-weight: 700; color: var(--text);
+}
+.tiers-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;
+  align-items: stretch;
+}
+.tier-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 36px 32px;
+  display: flex; flex-direction: column;
+  position: relative;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.tier-card:hover { border-color: rgba(255,255,255,0.15); transform: translateY(-3px); }
+.tier-card.featured {
+  border-color: var(--cyan);
+  background: rgba(77,232,232,0.03);
+}
+.tier-card.featured:hover { border-color: #6ef0f0; }
+.tier-badge {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+  background: var(--cyan); color: #060606;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; padding: 4px 14px; border-radius: 2px;
+  white-space: nowrap;
+}
+.tier-name {
+  font-size: 13px; font-weight: 500; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+  margin-bottom: 16px;
+}
+.tier-price-wrap { margin-bottom: 6px; }
+.tier-price-old {
+  font-family: var(--ff-display);
+  font-style: italic; font-weight: 700;
+  font-size: clamp(24px, 2.2vw, 30px);
+  line-height: 1; color: var(--dim);
+  text-decoration: line-through;
+  text-decoration-color: var(--dim);
+  margin-bottom: 2px;
+}
+.tier-price {
+  font-family: var(--ff-display);
+  font-style: italic; font-weight: 700;
+  font-size: clamp(52px, 5vw, 68px);
+  line-height: 1; color: var(--text);
+}
+.tier-card.featured .tier-price { color: var(--cyan); }
+.launch-badge {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--cyan);
+  border: 1px solid rgba(77,232,232,0.25);
+  background: rgba(77,232,232,0.06);
+  padding: 5px 14px; border-radius: 2px;
+}
+.tier-duration {
+  font-size: 14px; font-weight: 300; color: var(--muted);
+  margin-bottom: 28px; padding-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+}
+.tier-features {
+  flex: 1; list-style: none;
+  display: flex; flex-direction: column; gap: 10px;
+  margin-bottom: 32px;
+}
+.tier-features li {
+  font-size: 14px; font-weight: 300; color: rgba(240,238,235,0.7);
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.tier-features li::before {
+  content: '—'; color: var(--dim); flex-shrink: 0; margin-top: 2px;
+}
+.tier-card.featured .tier-features li::before { color: var(--cyan); opacity: 0.5; }
+.tier-cta { margin-top: auto; }
+.tier-cta .btn { width: 100%; justify-content: center; }
+
+/* ─────────────────────────────────────────
+   HOW IT WORKS
+───────────────────────────────────────── */
+#how {
+  padding: 100px 0;
+  border-bottom: 1px solid var(--border);
+}
+.steps-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 4px; overflow: hidden;
+}
+.step {
+  background: var(--bg);
+  padding: 40px 32px;
+  position: relative;
+}
+.step-num {
+  font-family: var(--ff-display);
+  font-style: italic; font-weight: 700;
+  font-size: 52px; line-height: 1;
+  color: var(--cyan); opacity: 0.25;
+  margin-bottom: 24px;
+  transition: opacity 0.2s;
+}
+.step:hover .step-num { opacity: 0.6; }
+.step-icon {
+  width: 40px; height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px;
+  color: var(--muted);
+}
+.step-title {
+  font-size: 16px; font-weight: 500;
+  color: var(--text); margin-bottom: 10px;
+}
+.step-desc {
+  font-size: 13px; font-weight: 300;
+  color: var(--muted); line-height: 1.65;
+}
+.step-link {
+  color: var(--cyan);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(77,232,232,0.3);
+  transition: border-color 0.2s, color 0.2s;
+}
+.step-link:hover {
+  color: #6ef0f0;
+  border-bottom-color: var(--cyan);
+}
+
+/* ─────────────────────────────────────────
+   RESOURCES
+───────────────────────────────────────── */
+#resources {
+  padding: 100px 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.resources-stage {
+  width: 100%;
+  position: relative;
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 560px;
+}
+.resource-wrap {
+  position: absolute;
+  width: 420px;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.33,1,0.68,1), opacity 0.55s ease;
+  cursor: pointer;
+}
+.resource-card {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  text-decoration: none; color: inherit;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.05);
+  transition: box-shadow 0.3s;
+}
+.resource-thumb {
+  width: 100%;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  position: relative;
+}
+.resource-thumb img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: top;
+  display: block;
+  transition: transform 0.4s ease;
+}
+.resource-thumb::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 55%);
+  pointer-events: none;
+}
+.resource-thumb-bar {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: linear-gradient(to bottom, rgba(77,232,232,0.6), rgba(77,232,232,0.04));
+}
+.resource-body {
+  padding: 18px 20px 22px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.resource-icon {
+  color: var(--cyan); opacity: 0.7;
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: 3px;
+}
+.resource-title {
+  font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.3;
+}
+.resource-desc {
+  font-size: 12px; font-weight: 300; color: var(--muted); line-height: 1.65;
+}
+.resource-link {
+  font-size: 10px; font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--cyan);
+}
+.resources-nav {
+  display: flex; align-items: center; justify-content: center;
+  gap: 20px; margin-top: 20px;
+}
+.resources-nav-btn {
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  color: #888; width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 18px; line-height: 1;
+  transition: all 0.2s; flex-shrink: 0;
+}
+.resources-nav-btn:hover { background: rgba(77,232,232,0.08); border-color: rgba(77,232,232,0.3); color: var(--cyan); }
+.resources-dots { display: flex; gap: 7px; align-items: center; }
+.resources-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(255,255,255,0.15); cursor: pointer; transition: all 0.3s;
+}
+.resources-dot.active { background: var(--cyan); transform: scale(1.3); }
+
+/* ─────────────────────────────────────────
+   CONTACT
+───────────────────────────────────────── */
+#contact {
+  padding: 100px 0;
+  border-bottom: 1px solid var(--border);
+}
+.contact-inner {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 20px; text-align: center;
+}
+.contact-inner .tag { margin-bottom: 4px; }
+.contact-sub {
+  font-size: clamp(18px, 2vw, 24px); font-weight: 300;
+  color: var(--text); max-width: 480px; line-height: 1.5;
+}
+.contact-email {
+  font-family: var(--ff-display);
+  font-style: italic; font-weight: 700;
+  font-size: clamp(18px, 2.2vw, 28px);
+  color: var(--cyan);
+  letter-spacing: -0.01em;
+  transition: opacity 0.2s;
+  text-decoration: none;
+}
+.contact-email:hover { opacity: 0.75; }
+.contact-note {
+  font-size: 12px; font-weight: 400;
+  color: var(--dim); letter-spacing: 0.04em;
+}
+
+/* ─────────────────────────────────────────
+   FOOTER
+───────────────────────────────────────── */
+#footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 28px 40px;
+  display: flex; align-items: center; gap: 40px;
+}
+.footer-logo img { height: 56px; width: auto; opacity: 0.8; transition: opacity 0.2s; }
+.footer-logo img:hover { opacity: 1; }
+.footer-links {
+  flex: 1; display: flex; justify-content: center; gap: 32px; list-style: none;
+}
+.footer-links a {
+  font-size: 12px; font-weight: 400; letter-spacing: 0.05em;
+  color: var(--dim); transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--muted); }
+.footer-copy {
+  font-size: 12px; color: var(--dim);
+  white-space: nowrap;
+}
+
+/* ─────────────────────────────────────────
+   VIDEO LIGHTBOX
+───────────────────────────────────────── */
+#video-lightbox {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(4,4,4,0.92);
+  backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+#video-lightbox.open {
+  opacity: 1; pointer-events: all;
+}
+.lightbox-inner {
+  position: relative;
+  width: min(900px, 90vw);
+}
+.lightbox-ratio {
+  position: relative;
+  padding-bottom: 56.25%; /* 16:9 */
+  height: 0; overflow: hidden;
+  border-radius: 4px;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.7);
+}
+.lightbox-ratio iframe {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  border: none;
+}
+.lightbox-close {
+  position: absolute;
+  top: -44px; right: 0;
+  width: 36px; height: 36px;
+  background: transparent; border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 3px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(240,238,235,0.7);
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.lightbox-close:hover {
+  border-color: rgba(255,255,255,0.5);
+  color: var(--text);
+  background: rgba(255,255,255,0.05);
+}
+
+/* ─────────────────────────────────────────
+   SCROLL REVEAL
+───────────────────────────────────────── */
+.reveal {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ─────────────────────────────────────────
+   MOBILE
+───────────────────────────────────────── */
+html, body { max-width: 100%; overflow-x: hidden; }
+
+/* Mobile nav toggle */
+.nav-toggle {
+  display: none;
+  background: transparent; border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 3px; cursor: pointer;
+  width: 40px; height: 40px;
+  align-items: center; justify-content: center;
+  color: var(--text);
+  margin-left: 12px;
+}
+.nav-toggle span {
+  position: relative; width: 18px; height: 1.5px;
+  background: currentColor; display: block;
+}
+.nav-toggle span::before, .nav-toggle span::after {
+  content: ''; position: absolute; left: 0; width: 100%; height: 1.5px;
+  background: currentColor; transition: transform 0.2s;
+}
+.nav-toggle span::before { top: -6px; }
+.nav-toggle span::after { top: 6px; }
+.nav-toggle.open span { background: transparent; }
+.nav-toggle.open span::before { transform: translateY(6px) rotate(45deg); }
+.nav-toggle.open span::after { transform: translateY(-6px) rotate(-45deg); }
+
+@media (max-width: 768px) {
+  .container { padding: 0 20px; }
+  #nav { padding: 0 20px; height: 70px; }
+  .nav-logo img { height: 52px; }
+  .nav-links {
+    position: fixed; top: 70px; left: 0; right: 0;
+    flex-direction: column; gap: 0;
+    background: rgba(8,8,8,0.98); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 0;
+    transform: translateY(-110%);
+    transition: transform 0.3s ease;
+    pointer-events: none;
+  }
+  .nav-links.open { transform: translateY(0); pointer-events: all; }
+  .nav-links li { width: 100%; text-align: center; }
+  .nav-links a { display: block; padding: 14px 20px; font-size: 14px; }
+  .nav-toggle { display: inline-flex; }
+  .nav-cta .btn { padding: 10px 16px; font-size: 13px; }
+
+  /* Hero */
+  #hero { min-height: 100svh; }
+  .hero-content { padding: 0 20px 40px; }
+  .hero-headline { font-size: clamp(36px, 11vw, 56px); }
+  .hero-sub { font-size: 14px; }
+  .hero-ctas { gap: 10px; }
+  .hero-ctas .btn { padding: 10px 16px; font-size: 13px; }
+
+  /* Sections */
+  #about, #mentor-preview, #tiers, #how, #resources, #contact { padding: 64px 0; }
+
+  /* About */
+  .about-grid { grid-template-columns: 1fr; gap: 40px; }
+  .about-stats { padding-left: 0; border-left: none; gap: 28px; }
+  .about-text h2 { font-size: clamp(26px, 7vw, 36px); }
+  .stat-number { font-size: clamp(44px, 12vw, 60px); }
+
+  /* Mentor preview */
+  .mentor-preview-grid { grid-template-columns: 1fr; gap: 32px; }
+  .mentor-preview-photo-wrap { max-width: 280px; }
+  .mentor-preview-name { font-size: clamp(32px, 9vw, 44px); }
+
+  /* Tiers */
+  .tiers-grid { grid-template-columns: 1fr; gap: 32px; }
+  .tier-card { padding: 28px 22px; }
+  .section-header h2 { font-size: clamp(26px, 7vw, 36px); }
+
+  /* Steps */
+  .steps-grid { grid-template-columns: 1fr; }
+  .step { padding: 28px 24px; }
+
+  /* Resources */
+  .resources-stage { height: 420px; }
+  .resource-wrap { width: 280px; }
+
+  /* Contact */
+  .contact-sub { font-size: 18px; }
+  .contact-email { font-size: clamp(16px, 4.5vw, 22px); word-break: break-word; }
+
+  /* Footer */
+  #footer {
+    flex-direction: column; gap: 20px; padding: 24px 20px; text-align: center;
+  }
+  .footer-links { flex-wrap: wrap; gap: 16px 20px; justify-content: center; }
+  .footer-copy { font-size: 11px; }
+
+  /* Marquee — keep on one line, just smaller */
+  .marquee-item { padding: 0 18px; font-size: 11px; gap: 18px; }
+
+  /* Lightbox */
+  .lightbox-inner { width: 92vw; }
+  .lightbox-close { top: -40px; }
+}
+
+@media (max-width: 420px) {
+  .hero-headline { font-size: clamp(32px, 10vw, 44px); }
+  .hero-ctas .btn { width: 100%; justify-content: center; }
+  .nav-cta .btn { padding: 8px 12px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── SPLASH ── -->
+<div id="splash">
+  <div class="splash-logo">
+    <img src="uploads/bouncing_ball_academy_Recraft_V3-c68a5b2c.svg" alt="Bouncing Ball Academy">
+  </div>
+</div>
+
+<!-- ── NAV ── -->
+<nav id="nav">
+  <div class="nav-logo">
+    <a href="index.html"><img src="uploads/bouncing_ball_academy_Recraft_V3-c68a5b2c.svg" alt="Bouncing Ball Academy"></a>
+  </div>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#mentor-preview">Mentors</a></li>
+    <li><a href="#tiers">Services</a></li>
+    <li><a href="#how">How it Works</a></li>
+    <li><a href="#resources">Resources</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="#tiers" class="btn btn-primary">Request a Review</a>
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false"><span></span></button>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <video class="hero-video" autoplay muted loop playsinline>
+    <source src="uploads/GemshotUERendering2604.mp4" type="video/mp4">
+  </video>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1 class="hero-headline">
+      <span class="line1">Professional Animation</span>
+      <span class="line2">Feedback</span>
+    </h1>
+    <p class="hero-sub">Expert critique from professional VFX animators. The feedback that changes your shot. Delivered in maximum 7 days.</p>
+    <div class="hero-ctas">
+      <button type="button" id="open-showreel" class="btn btn-ghost">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M6.5 5.5L10.5 8L6.5 10.5V5.5Z" fill="currentColor"/>
+        </svg>
+        Watch Showreel
+      </button>
+      <a href="#tiers" class="btn btn-primary">
+        Request a Review
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 7H12M8 3L12 7L8 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── CREDENTIALS ── -->
+<div id="credentials">
+  <div class="marquee-track" aria-hidden="true">
+    <div class="marquee-inner" id="marq1">
+      <span class="marquee-item"><span>Industrial Light &amp; Magic</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>Framestore</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>1920vfx</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>The Sandman</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>The Creator</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>Lost Ollie</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>Dolittle</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>The Midnight Sky</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>A Boy Called Christmas</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>The Suicide Squad</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>Tom &amp; Jerry</span><span class="marquee-dot"></span></span>
+    </div>
+    <div class="marquee-inner" id="marq2" aria-hidden="true">
+      <span class="marquee-item"><span>Industrial Light &amp; Magic</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>Framestore</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>1920vfx</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>The Sandman</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>The Creator</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>Lost Ollie</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>Dolittle</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>The Midnight Sky</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>A Boy Called Christmas</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>The Suicide Squad</span><span class="marquee-dot"></span></span>
+      <span class="marquee-item"><span>Tom &amp; Jerry</span><span class="marquee-dot"></span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ── ABOUT ── -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <div class="tag">About BBA</div>
+        <h2>The bouncing ball<br><em>never lies.</em></h2>
+        <p>Every frame tells the truth. We just help you read it.</p>
+        <p>Our reviews come from professional animators with credits at major studios including Industrial Light &amp; Magic and Framestore, across productions seen by millions worldwide.</p>
+        <p>Whether you are a student or a working professional, the notes you receive here are the same ones that level up careers.</p>
+      </div>
+      <div class="about-stats reveal reveal-delay-2">
+        <div class="stat-item">
+          <div class="stat-divider"></div>
+          <div class="stat-number">12+</div>
+          <div class="stat-label">Years of animation experience</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-divider"></div>
+          <div class="stat-number" style="font-style:italic">7<span style="font-size:0.45em;letter-spacing:0.01em"> day</span></div>
+          <div class="stat-label">Maximum delivery time</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-divider"></div>
+          <div class="stat-number">3</div>
+          <div class="stat-label">Review formats available</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MENTOR PREVIEW ── -->
+<section id="mentor-preview">
+  <div class="container">
+    <div class="mentor-preview-grid">
+
+      <div class="mentor-preview-photo-wrap reveal">
+        <img class="mentor-preview-photo" src="uploads/Me.jpg" alt="Vincenzo Giaquinto">
+        <div class="mentor-preview-studios">
+          <span class="studio-tag">ILM</span>
+          <span class="studio-tag">Framestore</span>
+          <span class="studio-tag">1920vfx</span>
+        </div>
+      </div>
+
+      <div class="mentor-preview-content reveal reveal-delay-2">
+        <div class="tag">Lead Mentor</div>
+        <h2 class="mentor-preview-name">Vincenzo<br>Giaquinto</h2>
+        <div class="mentor-preview-title">Lead Mentor, Bouncing Ball Academy</div>
+        <p class="mentor-preview-bio">Senior VFX animator with credits at Industrial Light &amp; Magic, Framestore, and 1920vfx. Twelve years of experience across creatures, vehicles, characters, and zero-gravity human animation — on productions seen by millions worldwide.</p>
+        <a href="mentors.html" class="btn btn-ghost">
+          Meet the Mentor
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M2 7H12M8 3L12 7L8 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── REVIEW TIERS ── -->
+<section id="tiers">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="tag">Services</div>
+      <h2>Choose Your Review</h2>
+      <div class="launch-badge">✦ Launch Pricing — Limited Time</div>
+    </div>
+    <div class="tiers-grid">
+
+      <div class="tier-card reveal reveal-delay-1">
+        <div class="tier-name">Written Review</div>
+        <div class="tier-price-wrap">
+          <div class="tier-price-old">£25</div>
+          <div class="tier-price">£19.90</div>
+        </div>
+        <div class="tier-duration">Detailed written annotations on your shot</div>
+        <ul class="tier-features">
+          <li>Ideal for basics exercises</li>
+          <li>Covers timing, spacing &amp; arcs</li>
+          <li>Poses evaluation</li>
+        </ul>
+        <div class="tier-cta">
+          <a href="https://buy.stripe.com/fZu6oHgV39mIe19byQ6oo00" class="btn btn-ghost" target="_blank" rel="noopener">Get Written Review</a>
+        </div>
+      </div>
+
+      <div class="tier-card featured reveal reveal-delay-2">
+        <div class="tier-badge">Most Popular</div>
+        <div class="tier-name">Video Review</div>
+        <div class="tier-price-wrap">
+          <div class="tier-price-old">£35</div>
+          <div class="tier-price">£29.90</div>
+        </div>
+        <div class="tier-duration">15 min video walkthrough</div>
+        <ul class="tier-features">
+          <li>Recorded video feedback on your shot</li>
+          <li>Screen-recorded annotation</li>
+          <li>Covers all principles in depth</li>
+        </ul>
+        <div class="tier-cta">
+          <a href="https://buy.stripe.com/00w8wPeMV0QccX57iA6oo01" class="btn btn-primary" target="_blank" rel="noopener">Get Video Review</a>
+        </div>
+      </div>
+
+      <div class="tier-card reveal reveal-delay-3">
+        <div class="tier-name">Extended Video</div>
+        <div class="tier-price-wrap">
+          <div class="tier-price-old">£50</div>
+          <div class="tier-price">£44.90</div>
+        </div>
+        <div class="tier-duration">30 min deep-dive review</div>
+        <ul class="tier-features">
+          <li>Extended recorded video feedback</li>
+          <li>Full shot breakdown</li>
+          <li>Revision guidance included</li>
+        </ul>
+        <div class="tier-cta">
+          <a href="https://buy.stripe.com/6oUcN5awFaqM4qzfP66oo02" class="btn btn-ghost" target="_blank" rel="noopener">Get Extended Review</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section id="how">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="tag">Process</div>
+      <h2>How it Works</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step reveal reveal-delay-1">
+        <div class="step-num">01</div>
+        <div class="step-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M3 14V4a1 1 0 011-1h6l4 4v7a1 1 0 01-1 1H4a1 1 0 01-1-1z" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M10 3v4h4" stroke="currentColor" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div class="step-title">Book Your Review</div>
+        <div class="step-desc">Choose your review tier in a few clicks.</div>
+      </div>
+      <div class="step reveal reveal-delay-2">
+        <div class="step-num">02</div>
+        <div class="step-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect x="2" y="4" width="14" height="10" rx="1" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M2 7h14" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M6 11h2M10 11h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="step-title">Submit Your Shot</div>
+        <div class="step-desc">Share your animation via link or file. First time? Read our guide: <a href="https://bouncingballacademy.net/resources/how-to-get-feedback" class="step-link">How to Ask for Feedback</a>.</div>
+      </div>
+      <div class="step reveal reveal-delay-3">
+        <div class="step-num">03</div>
+        <div class="step-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M6 9l2 2 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="step-title">Review in Progress</div>
+        <div class="step-desc">Your shot is watched carefully and personalised notes are prepared.</div>
+      </div>
+      <div class="step reveal reveal-delay-4">
+        <div class="step-num">04</div>
+        <div class="step-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M9 2v9M5 8l4 4 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 14h12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="step-title">Feedback Delivered</div>
+        <div class="step-desc">Receive your review in maximum 7 days. Watch, apply, improve.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── RESOURCES ── -->
+<section id="resources">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="tag">Resources</div>
+      <h2>Free Guides for Animators</h2>
+    </div>
+    <div class="resources-stage" id="res-stage"></div>
+    <div class="resources-nav">
+      <button class="resources-nav-btn" id="res-prev">&#8249;</button>
+      <div class="resources-dots" id="res-dots"></div>
+      <button class="resources-nav-btn" id="res-next">&#8250;</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-inner reveal">
+      <div class="tag">Contact</div>
+      <p class="contact-sub">Have a question or ready to book? Get in touch directly.</p>
+      <a href="mailto:info@bouncingballacademy.net" class="contact-email">info@bouncingballacademy.net</a>
+      <p class="contact-note">We typically respond within 48 hours.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── VIDEO LIGHTBOX ── -->
+<div id="video-lightbox" role="dialog" aria-modal="true" aria-label="Showreel" aria-hidden="true">
+  <div class="lightbox-inner">
+    <button type="button" class="lightbox-close" id="close-showreel" aria-label="Close video">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div class="lightbox-ratio">
+      <iframe id="showreel-iframe" src="" title="Bouncing Ball Academy showreel" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer id="footer">
+  <div class="footer-logo">
+    <a href="index.html"><img src="uploads/bouncing_ball_academy_Recraft_V3-c68a5b2c.svg" alt="Bouncing Ball Academy"></a>
+  </div>
+  <ul class="footer-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#mentor-preview">Mentors</a></li>
+    <li><a href="#tiers">Services</a></li>
+    <li><a href="#how">How it Works</a></li>
+    <li><a href="#resources">Resources</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="footer-copy">© 2026 Bouncing Ball Academy</div>
+</footer>
+
+<script>
+/* ── Nav scroll state ── */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+}, { passive: true });
+
+/* ── Splash screen ── */
+const splash = document.getElementById('splash');
+const hideSplash = () => {
+  splash.classList.add('hidden');
+  setTimeout(() => splash.remove(), 700);
+};
+if (document.readyState === 'complete') {
+  setTimeout(hideSplash, 800);
+} else {
+  window.addEventListener('load', () => setTimeout(hideSplash, 400));
+}
+
+/* ── Mobile nav toggle ── */
+const navToggle = document.getElementById('nav-toggle');
+const navLinks = document.getElementById('nav-links');
+
+// Ensure menu is closed on load
+navLinks.classList.remove('open');
+navToggle.classList.remove('open');
+navToggle.setAttribute('aria-expanded', 'false');
+
+const closeNav = () => {
+  navLinks.classList.remove('open');
+  navToggle.classList.remove('open');
+  navToggle.setAttribute('aria-expanded', 'false');
+};
+
+navToggle.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const open = navLinks.classList.toggle('open');
+  navToggle.classList.toggle('open', open);
+  navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+
+navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', closeNav));
+
+document.addEventListener('click', (e) => {
+  if (navLinks.classList.contains('open') && !navLinks.contains(e.target) && !navToggle.contains(e.target)) {
+    closeNav();
+  }
+});
+
+/* ── Showreel lightbox ── */
+const lightbox = document.getElementById('video-lightbox');
+const lightboxIframe = document.getElementById('showreel-iframe');
+const SHOWREEL_SRC = 'https://player.vimeo.com/video/1189091668?autoplay=1&title=0&byline=0&portrait=0&dnt=1';
+const openShowreel = () => {
+  lightboxIframe.src = SHOWREEL_SRC;
+  lightbox.classList.add('open');
+  lightbox.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+};
+const closeShowreel = () => {
+  lightbox.classList.remove('open');
+  lightbox.setAttribute('aria-hidden', 'true');
+  lightboxIframe.src = '';
+  document.body.style.overflow = '';
+};
+document.getElementById('open-showreel').addEventListener('click', openShowreel);
+document.getElementById('close-showreel').addEventListener('click', closeShowreel);
+lightbox.addEventListener('click', (e) => {
+  if (e.target === lightbox) closeShowreel();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && lightbox.classList.contains('open')) closeShowreel();
+});
+
+/* ── Scroll reveal ── */
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }});
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+</script>
+
+<script>
+/* ── Resources Carousel ── */
+(function() {
+  const CARDS = [
+    {
+      href: 'resources/how-to-get-feedback.html',
+      img:  'uploads/Reference.png',
+      imgPos: 'center',
+      title: 'How to Ask for Feedback',
+      desc:  'Get the most out of every review. What to include, what to highlight and how to frame your questions.',
+      cta:   'Read Guide'
+    },
+    {
+      href: 'resources/how-to-record-reference.html',
+      img:  'uploads/reference-hero.png',
+      imgPos: 'center',
+      title: 'How to Record and Use Reference',
+      desc:  'Why reference matters more than you think, how to record it well, and how to use it to make every shot stronger.',
+      cta:   'Read Guide'
+    },
+    {
+      href: 'resources/leading-and-following.html',
+      img:  'uploads/Overlap.png',
+      imgPos: 'top',
+      title: 'Leading and Following',
+      desc:  'How to animate overlap. Which body part moves first is one of the most powerful creative decisions in animation.',
+      cta:   'Read Article'
+    },
+    {
+      href: 'resources/staging.html',
+      img:  'uploads/Staging.png',
+      imgPos: 'center',
+      title: 'Staging for Animation',
+      desc:  'How to frame what matters. Silhouette, composition, depth and negative space before you set a single keyframe.',
+      cta:   'Read Article'
+    },
+  ];
+
+  const SLOTS = [
+    {tx: -520, ry:  42, scale: 0.60, op: 0.30},
+    {tx: -270, ry:  20, scale: 0.78, op: 0.65},
+    {tx:    0, ry:   0, scale: 1.00, op: 1.00},
+    {tx:  270, ry: -20, scale: 0.78, op: 0.65},
+    {tx:  520, ry: -42, scale: 0.60, op: 0.30},
+  ];
+
+  let current = 1;
+  const stage = document.getElementById('res-stage');
+  const dotsEl = document.getElementById('res-dots');
+  const prevBtn = document.getElementById('res-prev');
+  const nextBtn = document.getElementById('res-next');
+  let wraps = [];
+
+  function slotFor(i) {
+    return SLOTS[Math.max(-2, Math.min(2, i - current)) + 2];
+  }
+
+  function buildCard(card) {
+    return `
+      <div class="resource-thumb">
+        <img src="${card.img}" alt="${card.title}" style="object-position:${card.imgPos}">
+        <div class="resource-thumb-bar"></div>
+      </div>
+      <div class="resource-body">
+        <div class="resource-title">${card.title}</div>
+        <div class="resource-desc">${card.desc}</div>
+        <span class="resource-link">${card.cta} →</span>
+      </div>`;
+  }
+
+  function build() {
+    stage.innerHTML = '';
+    dotsEl.innerHTML = '';
+    wraps = [];
+
+    CARDS.forEach((card, i) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'resource-wrap';
+
+      const anchor = document.createElement('a');
+      anchor.className = 'resource-card';
+      anchor.href = card.href;
+      anchor.innerHTML = buildCard(card);
+
+      wrap.appendChild(anchor);
+      wrap.addEventListener('click', (e) => {
+        if (i !== current) {
+          e.preventDefault();
+          current = i;
+          update();
+        }
+      });
+
+      stage.appendChild(wrap);
+      wraps.push(wrap);
+
+      const dot = document.createElement('div');
+      dot.className = 'resources-dot';
+      dot.addEventListener('click', () => { current = i; update(); });
+      dotsEl.appendChild(dot);
+    });
+
+    update(false);
+  }
+
+  function update(animate) {
+    if (animate === undefined) animate = true;
+    wraps.forEach((wrap, i) => {
+      const s = slotFor(i);
+      wrap.style.transition = animate
+        ? 'transform 0.55s cubic-bezier(0.33,1,0.68,1), opacity 0.55s ease'
+        : 'none';
+      wrap.style.transform = `translateX(${s.tx}px) rotateY(${s.ry}deg) scale(${s.scale})`;
+      wrap.style.opacity = s.op;
+      wrap.style.zIndex = 10 - Math.abs(i - current);
+      wrap.style.pointerEvents = Math.abs(i - current) <= 2 ? 'auto' : 'none';
+    });
+    document.querySelectorAll('.resources-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === current);
+    });
+    if (!animate) {
+      requestAnimationFrame(() => {
+        wraps.forEach(w => {
+          w.style.transition = 'transform 0.55s cubic-bezier(0.33,1,0.68,1), opacity 0.55s ease';
+        });
+      });
+    }
+  }
+
+  function move(dir) {
+    current = Math.max(0, Math.min(CARDS.length - 1, current + dir));
+    update();
+  }
+
+  prevBtn.addEventListener('click', () => move(-1));
+  nextBtn.addEventListener('click', () => move(1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') move(-1);
+    if (e.key === 'ArrowRight') move(1);
+  });
+
+  let touchStartX = 0;
+  stage.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, {passive: true});
+  stage.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 40) move(dx < 0 ? 1 : -1);
+  }, {passive: true});
+
+  build();
+})();
+</script>
+</body>
+</html>
